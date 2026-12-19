@@ -11,10 +11,18 @@ export function newIdempotencyKey(): string {
   return crypto.randomUUID();
 }
 
-export async function apiPost<T>(url: string, body: unknown): Promise<ApiResult<T>> {
+export function apiPost<T>(url: string, body: unknown): Promise<ApiResult<T>> {
+  return apiSend<T>("POST", url, body);
+}
+
+export function apiPut<T>(url: string, body: unknown): Promise<ApiResult<T>> {
+  return apiSend<T>("PUT", url, body);
+}
+
+async function apiSend<T>(method: "POST" | "PUT", url: string, body: unknown): Promise<ApiResult<T>> {
   try {
     const response = await fetch(url, {
-      method: "POST",
+      method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
       credentials: "same-origin",

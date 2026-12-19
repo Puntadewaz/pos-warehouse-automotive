@@ -47,6 +47,7 @@ model User {
   lockedUntil  DateTime?
   createdAt    DateTime  @default(now())
   sessions     Session[]
+  drafts       Draft[]
 }
 
 model Session {
@@ -196,4 +197,16 @@ model StockMovement {
 
   @@index([warehouseId, partId])
   @@index([createdAt])
+}
+
+/// Draf nota (SALE) dan opname (OPNAME). Satu draf per pengguna per jenis. Disimpan sementara, tidak mengubah stok.
+model Draft {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  payload   Json
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, kind])
 }

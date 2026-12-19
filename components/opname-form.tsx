@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { apiPost, formatIdr, newIdempotencyKey } from "@/lib/api-client";
+import { useEffect, useMemo, useState } from "react";
+import { apiGet, apiPost, apiPut, formatIdr, newIdempotencyKey } from "@/lib/api-client";
 import { btnPrimary, inputCls, Notice, ShelfCode, tableCls, tableWrapCls, tdCls, thCls } from "@/components/ui";
 
 export type OpnameRow = { id: string; name: string; rack: string; systemQty: number; unitCost: number };
@@ -18,6 +18,31 @@ export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [draftNote, setDraftNote] = useState<string | null>(null);
+
+  // Pulihkan draf opname pengguna saat form dibuka (hanya jika belum ada isian).
+  useEffect(() => {
+    let cancelled = false;
+    apiGet<{ payload: { note: string; counts: Record<string, string>; reasons: Record<string, string> } | null }>("/api/drafts/OPNAME").then((res) => {
+      if (cancelled || !res.ok || !res.data.payload) return;
+      const draft = res.data.payload;
+      if (Object.keys(draft.counts).length === 0) return;
+      setNote(draft.note);
+      setCounts(draft.counts);
+      setReasons(draft.reasons);
+      setDraftNote("Draf opname dipulihkan. Stok sistem bisa sudah berubah.");
+    });
+    return () => {
+      cancelled = true;
+    };
+    // Hanya saat form dibuka.
+  }, []);
+
+  async function saveDraftNow() {
+    const filledCounts = Object.fromEntries(Object.entries(counts).filter(([, v]) => v !== ""));
+    const res = await apiPut<{ updatedAt: string }>("/api/drafts/OPNAME", { note, counts: filledCounts, reasons });
+    setDraftNote(res.ok ? "Draf tersimpan. Stok belum berubah." : res.message);
+  }
 
   const diffs = useMemo(
     () =>
@@ -61,6 +86,8 @@ export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
       setCounts({});
       setReasons({});
       setNote("");
+      setDraftNote(null);
+      void apiPut("/api/drafts/OPNAME", { note: "", counts: {}, reasons: {} });
       setIdempotencyKey(newIdempotencyKey());
       router.refresh();
       return;
@@ -160,9 +187,20 @@ export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
 
       {error ? <Notice tone="error">{error}</Notice> : null}
       {ok ? <Notice tone="ok">{ok}</Notice> : null}
-      <button type="button" disabled={pending || Object.values(counts).every((v) => v === "")} onClick={submit} className={btnPrimary}>
-        {pending ? "Menyimpan…" : "Simpan stok opname"}
-      </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" disabled={pending || Object.values(counts).every((v) => v === "")} onClick={submit} className={btnPrimary}>
+          {pending ? "Menyimpan…" : "Simpan stok opname"}
+        </button>
+        <button
+          type="button"
+          disabled={pending || Object.values(counts).every((v) => v === "")}
+          onClick={() => void saveDraftNow()}
+          className="inline-flex min-h-11 items-center rounded-control border border-control px-5 text-sm font-semibold text-fg-2 hover:border-accent hover:text-fg disabled:opacity-40"
+        >
+          Simpan sementara
+        </button>
+        {draftNote ? <p role="status" className="text-xs text-muted">{draftNote}</p> : null}
+      </div>
     </div>
   );
 }

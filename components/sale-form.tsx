@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { apiGet, apiPost, formatIdr, newIdempotencyKey } from "@/lib/api-client";
+import { useEffect, useMemo, useState } from "react";
+import { apiGet, apiPost, apiPut, formatIdr, newIdempotencyKey } from "@/lib/api-client";
 import {
   btnPrimary,
   btnSecondary,
@@ -46,6 +46,38 @@ export function SaleForm({ customers }: { customers: Customer[] }) {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [done, setDone] = useState<string | null>(null);
+  const [draftNote, setDraftNote] = useState<string | null>(null);
+  const [restored, setRestored] = useState(false);
+
+  // Pulihkan draf nota pengguna. Stok dan harga di draf adalah snapshot lama, jadi diberi peringatan.
+  useEffect(() => {
+    let cancelled = false;
+    apiGet<{ payload: { customerId: string | null; paymentTerm: "CASH" | "CREDIT"; dueDate: string | null; lines: Line[] } | null }>("/api/drafts/SALE").then((res) => {
+      if (cancelled || !res.ok || !res.data.payload || res.data.payload.lines.length === 0) return;
+      const draft = res.data.payload;
+      if (draft.customerId && customers.some((c) => c.id === draft.customerId)) setCustomerId(draft.customerId);
+      setPaymentTerm(draft.paymentTerm);
+      setDueDate(draft.dueDate ?? "");
+      setLines(draft.lines);
+      setRestored(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // Hanya saat form dibuka; customers tidak berubah selama sesi form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function saveDraftNow() {
+    setDraftNote(null);
+    const res = await apiPut<{ updatedAt: string }>("/api/drafts/SALE", {
+      customerId: customerId || null,
+      paymentTerm,
+      dueDate: paymentTerm === "CREDIT" ? dueDate || null : null,
+      lines: lines.map((l) => ({ part: { ...l.part }, qty: l.qty })),
+    });
+    setDraftNote(res.ok ? "Draf tersimpan. Stok belum berkurang." : res.message);
+  }
 
   const customer = customers.find((c) => c.id === customerId);
   const priceKey = customer ? PRICE_KEY[customer.type] : "retail";
@@ -87,6 +119,9 @@ export function SaleForm({ customers }: { customers: Customer[] }) {
     setPending(false);
     if (res.ok) {
       setDone(`${res.data.number} tersimpan · total ${formatIdr(res.data.total)}`);
+      setRestored(false);
+      setDraftNote(null);
+      void apiPut("/api/drafts/SALE", { customerId: null, paymentTerm: "CASH", dueDate: null, lines: [] });
       router.refresh();
       return;
     }
@@ -250,6 +285,11 @@ export function SaleForm({ customers }: { customers: Customer[] }) {
         <button type="button" disabled={pending || lines.length === 0 || !customerId} onClick={submit} className={`${btnPrimary} w-full`}>
           {pending ? "Menyimpan…" : "Simpan nota"}
         </button>
+        <button type="button" disabled={pending || lines.length === 0} onClick={() => void saveDraftNow()} className={`${btnSecondary} w-full`}>
+          Simpan sebagai draf
+        </button>
+        {draftNote ? <p role="status" className="text-xs text-muted">{draftNote}</p> : null}
+        {restored ? <p className="text-xs text-warn">Draf dipulihkan. Stok dan harga bisa sudah berubah, periksa sebelum menyimpan.</p> : null}
         {done ? (
           <button type="button" className={`${btnSecondary} w-full`} onClick={() => { setLines([]); setDone(null); }}>
             Nota baru
