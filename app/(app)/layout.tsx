@@ -10,7 +10,6 @@ const NAV = [
   { href: "/receivables", label: "Piutang" },
   { href: "/stock/opname", label: "Stok Opname" },
   { href: "/stock/movements", label: "Riwayat Stok" },
-  { href: "/paket-pintar", label: "Paket Pintar" },
 ];
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -19,8 +18,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[220px_1fr]">
-      <header className="border-b border-line bg-panel md:min-h-dvh md:border-b-0 md:border-r">
-        <div className="flex items-center justify-between gap-3 px-4 py-4 md:flex-col md:items-stretch md:gap-6 md:px-5 md:py-6">
+      <header className="border-b border-line bg-panel md:sticky md:top-0 md:h-dvh md:border-b-0 md:border-r">
+        <div className="flex items-center justify-between gap-3 px-4 py-4 md:h-full md:flex-col md:items-stretch md:gap-6 md:px-5 md:py-6">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Gudang</p>
             <p className="text-sm text-muted">{user.name}</p>

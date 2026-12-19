@@ -25,13 +25,31 @@ Build produksi lokal: `npm run build && npm start`.
 | `DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/pos_warehouse?sslmode=disable` | Tidak (dev lokal) | Postgres di localhost. Produksi wajib `sslmode=require` |
 | `ADMIN_EMAIL` | `admin@example.com` | Tidak | Email akun demo |
 | `ADMIN_PASSWORD` | `demo-lokal-12345` | Hanya untuk demo lokal | Ganti sebelum dipakai di tempat lain |
-| `ANTHROPIC_API_KEY` | kosong | Ya | Isi sendiri. Kosong = pencarian AI nonaktif |
+| `AI_MODE` | `demo` | Tidak | `demo` = hasil contoh dari data seed, tidak memanggil AI. `live` = memanggil Anthropic. Nilai lain dianggap `demo` |
+| `ANTHROPIC_API_KEY` | kosong | Ya | Isi sendiri. Hanya dipakai saat `AI_MODE=live` |
 
 `.env` sudah di-ignore git (`.env*`) dan tidak ikut di-commit. Jangan menaruh kunci API di `.env.example`.
 
-### Pencarian AI tanpa kunci
+### Mode AI (`AI_MODE`)
 
-Kalau `ANTHROPIC_API_KEY` kosong, `/api/ai/search` mengembalikan `503 AI_NOT_CONFIGURED` dengan pesan "Pencarian AI belum aktif". Halaman menampilkan pesan itu dengan tautan "Cari biasa" (ke `/parts`). Tidak ada error halaman.
+- **`demo` (default).** Semua tombol AI memunculkan hasil dari data seed, tanpa API key dan tanpa panggilan ke layanan AI. Setiap hasil diberi label "Paket Pintar · contoh tampilan". Ada jeda loading sekitar 1 detik, dan hasilnya sama setiap kali.
+- **`live`.** `/api/ai/search` memanggil Anthropic. Tanpa `ANTHROPIC_API_KEY`, endpoint mengembalikan `503 AI_NOT_CONFIGURED` dengan pesan "Pencarian AI belum aktif". Halaman menampilkan pesan itu dengan tautan "Cari biasa" (ke `/parts`). Tidak ada error halaman. **Belum diuji live** karena belum ada kunci.
+- Fitur contoh Paket Pintar (draf tagihan, peringatan stok, saran pesan ulang) selalu memakai data contoh, di mode mana pun.
+
+### Contoh pertanyaan untuk demo (pencarian AI)
+
+Keempat contoh ini sudah dicek memberi hasil teratas yang benar di data seed. Tombolnya juga ada di halaman Cari Part.
+
+1. `kampas rem depan Avanza 2015` → Kampas rem depan (rak R-01-1)
+2. `busi Innova` → Busi iridium (rak M-01-2)
+3. `shockbreaker depan Avanza` → Shockbreaker depan kanan / kiri
+4. `filter oli Xpander` → Filter oli (rak F-01-1)
+
+### Catatan untuk demo
+
+- **Tagihan contoh belum lewat jatuh tempo.** Nota bengkel di seed jatuh tempo 2 Jan 2027, jadi draf WA memakai kalimat "jatuh tempo", bukan "lewat jatuh tempo". Kalimat "lewat jatuh tempo" muncul setelah tanggal jatuh tempo lewat.
+- **Selisih opname contoh hanya satu** (Timing belt, −1, rak M-01-3). Jadi "Peringatan selisih stok" menampilkan satu temuan.
+- **`npm test` menambah data uji ke database yang sama** (pelanggan "Test WORKSHOP …", part "Uji …", dan selisih opname). Data itu ikut tampil di Piutang dan panel AI. Sebelum demo, jalankan `npm run db:seed -- --reset`.
 
 ## Fitur
 
@@ -44,8 +62,10 @@ Kalau `ANTHROPIC_API_KEY` kosong, `/api/ai/search` mengembalikan `503 AI_NOT_CON
 | Riwayat stok | Jalan | `/stock/movements` |
 | Piutang: saldo per bengkel, jatuh tempo, bayar sebagian | Jalan | `/receivables` |
 | Dashboard: penjualan hari ini, stok hampir habis, total piutang, lewat jatuh tempo | Jalan | `/` |
-| Pencarian AI (bahasa biasa) | Tanpa kunci: jalan sebagai "belum aktif" + "Cari biasa". Dengan kunci: **belum diuji live** | Model: `claude-haiku-5-5`. Lihat bagian "Pencarian AI tanpa kunci" |
-| Paket Pintar (contoh tampilan) | Statis | `/paket-pintar`, diberi label contoh |
+| Pencarian AI (bahasa biasa) | Demo (default): hasil contoh dari data seed. Live: **belum diuji live** | `/parts`, `POST /api/ai/search`. Lihat bagian "Mode AI" |
+| Draf pesan tagihan WA (AI) | Contoh dari data seed (tombol di panel) | `/receivables`, `GET /api/ai/demo/dunning-drafts`. Diberi label contoh |
+| Peringatan selisih stok (AI) | Contoh dari data seed (tombol di panel) | `/stock/opname`, `GET /api/ai/demo/stock-alerts`. Diberi label contoh |
+| Saran pesan ulang (AI) | Contoh dari data seed (tombol di panel) | `/` (dashboard), `GET /api/ai/demo/reorder`. Diberi label contoh |
 
 ## Aturan data
 
@@ -56,6 +76,6 @@ Kalau `ANTHROPIC_API_KEY` kosong, `/api/ai/search` mengembalikan `503 AI_NOT_CON
 ## Belum ada / di luar demo
 
 - URL publik (Vercel + Neon/Supabase) belum dibuat: butuh akun dan kredensial.
-- Uji AI langsung belum dilakukan: butuh `ANTHROPIC_API_KEY`.
+- Uji AI langsung (`AI_MODE=live`) belum dilakukan: butuh `ANTHROPIC_API_KEY`.
 - Desain visual (Dela) dan QA (Chika) belum dinilai di sini.
 - Retur, pindah data dari Excel, barcode, PO, pajak, FIFO/rata-rata, aplikasi HP: sesuai memo bagian 10.

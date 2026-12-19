@@ -76,7 +76,8 @@ export async function searchParts(input: PartSearchInput): Promise<{ items: Part
     db.part.count({ where }),
     db.part.findMany({
       where,
-      orderBy: { name: "asc" },
+      // id sebagai pengurut kedua: nama yang sama tidak boleh berpindah halaman saat paginasi.
+      orderBy: [{ name: "asc" }, { id: "asc" }],
       skip: offset,
       take: limit,
       include: { fitments: { include: { vehicleModel: true } } },

@@ -3,23 +3,29 @@ import { startOfTodayWib } from "@/lib/time";
 import { getDefaultWarehouseId, stockByPart } from "@/services/stock";
 import { receivableTotals } from "@/services/receivables";
 
-export async function getDashboard() {
+export type LowStockPart = { id: string; name: string; rack: string; stock: number; minStock: number };
+
+/** Part yang stoknya di bawah atau sama dengan minimum, paling mendesak di urutan pertama. */
+export async function listLowStock(): Promise<LowStockPart[]> {
   const warehouseId = await getDefaultWarehouseId();
-  const [salesAgg, parts, receivables] = await Promise.all([
+  const parts = await db.part.findMany({ where: { minStock: { gt: 0 } }, select: { id: true, name: true, rack: true, minStock: true } });
+  const stock = await stockByPart(db, warehouseId, parts.map((p) => p.id));
+  return parts
+    .map((p) => ({ id: p.id, name: p.name, rack: p.rack, stock: stock.get(p.id) ?? 0, minStock: p.minStock }))
+    .filter((p) => p.stock <= p.minStock)
+    .sort((a, b) => a.stock - a.minStock - (b.stock - b.minStock));
+}
+
+export async function getDashboard() {
+  const [salesAgg, lowStockAll, receivables] = await Promise.all([
     db.invoice.aggregate({
       where: { createdAt: { gte: startOfTodayWib() } },
       _sum: { total: true },
       _count: { _all: true },
     }),
-    db.part.findMany({ where: { minStock: { gt: 0 } }, select: { id: true, name: true, rack: true, minStock: true } }),
+    listLowStock(),
     receivableTotals(),
   ]);
-
-  const stock = await stockByPart(db, warehouseId, parts.map((p) => p.id));
-  const lowStockAll = parts
-    .map((p) => ({ id: p.id, name: p.name, rack: p.rack, stock: stock.get(p.id) ?? 0, minStock: p.minStock }))
-    .filter((p) => p.stock <= p.minStock)
-    .sort((a, b) => a.stock - a.minStock - (b.stock - b.minStock));
 
   return {
     salesToday: { total: salesAgg._sum.total ?? 0, count: salesAgg._count._all },

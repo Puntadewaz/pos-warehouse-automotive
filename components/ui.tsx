@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { DEMO_LABEL } from "@/lib/ai-mode";
+
+export { CATEGORY_LABEL } from "@/lib/labels";
 
 export const btnPrimary =
   "inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-ink transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50";
@@ -56,13 +59,13 @@ export function Notice({ tone, children }: { tone: "ok" | "error" | "info"; chil
   );
 }
 
-export const CATEGORY_LABEL: Record<string, string> = {
-  MESIN: "Mesin",
-  REM: "Rem",
-  KAKI_KAKI: "Kaki-kaki",
-  KELISTRIKAN: "Kelistrikan",
-  BODY: "Body",
-  FILTER_OLI: "Filter & Oli",
-};
+/** Label kecil yang wajib tampil di setiap hasil dummy agar tidak terlihat seperti fitur yang sudah jalan. */
+export function DemoTag() {
+  return (
+    <span className="inline-flex items-center rounded-full border border-accent/50 px-2 py-0.5 text-[11px] font-medium text-accent">
+      {DEMO_LABEL}
+    </span>
+  );
+}
 
 export const TYPE_LABEL: Record<string, string> = { RETAIL: "Eceran", WORKSHOP: "Bengkel", WHOLESALE: "Grosir" };

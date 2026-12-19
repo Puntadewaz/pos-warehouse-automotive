@@ -3,6 +3,7 @@ import { getDefaultWarehouseId, stockByPart } from "@/services/stock";
 import { OpnameForm } from "@/components/opname-form";
 import { PageHeader } from "@/components/ui";
 import { listStockMovements } from "@/services/opname";
+import { StockAlertPanel } from "@/components/ai-demo-panels";
 
 export default async function OpnamePage() {
   const warehouseId = await getDefaultWarehouseId();
@@ -16,7 +17,10 @@ export default async function OpnamePage() {
     <>
       <PageHeader title="Stok opname" description="Isi hitungan fisik per rak. Selisih dinilai dalam rupiah dan wajib diberi alasan." />
       <OpnameForm rows={rows} />
-      <section className="mt-10">
+      <div className="mt-10">
+        <StockAlertPanel />
+      </div>
+      <section>
         <h2 className="mb-3 text-sm font-semibold">Selisih terakhir</h2>
         {adjustments.length === 0 ? (
           <p className="text-sm text-muted">Belum ada selisih tercatat.</p>

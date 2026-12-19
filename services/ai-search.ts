@@ -3,6 +3,7 @@ import { z } from "zod";
 import { AppError } from "@/lib/api";
 import { db } from "@/lib/db";
 import { searchParts, type PartSearchResult } from "@/services/catalog";
+import { CATEGORY_LABEL } from "@/lib/labels";
 
 // Model sesuai keputusan proposal (model murah). Jangan ganti tanpa keputusan baru.
 export const AI_SEARCH_MODEL = "claude-haiku-5-5";
@@ -76,7 +77,28 @@ export async function parseNaturalSearch(query: string): Promise<ParsedSearch> {
   return parsed.data;
 }
 
-export async function aiSearch(query: string): Promise<{ parsed: ParsedSearch; items: PartSearchResult[]; total: number }> {
+export type AiSearchResult = {
+  source: "ai" | "demo";
+  parsed: ParsedSearch;
+  /** Penjelasan singkat untuk pengguna, mis. "kategori rem, posisi depan, Toyota Avanza, tahun 2015". */
+  interpretation: string;
+  items: PartSearchResult[];
+  total: number;
+};
+
+/** Menjelaskan filter yang terbaca. Dipakai bersama oleh mode live dan demo. */
+export function describeInterpretation(parsed: ParsedSearch, extra: { position?: string | null } = {}): string {
+  const phrases: string[] = [];
+  if (parsed.category) phrases.push(`kategori ${CATEGORY_LABEL[parsed.category].toLowerCase()}`);
+  if (extra.position) phrases.push(`posisi ${extra.position}`);
+  const vehicle = [parsed.brand, parsed.model].filter(Boolean).join(" ");
+  if (vehicle) phrases.push(vehicle);
+  if (parsed.year) phrases.push(`tahun ${parsed.year}`);
+  if (phrases.length === 0 && parsed.keyword) phrases.push(`kata kunci ${parsed.keyword}`);
+  return phrases.length > 0 ? phrases.join(", ") : "belum ada filter yang terbaca dari kalimat ini";
+}
+
+export async function aiSearch(query: string): Promise<AiSearchResult> {
   const parsed = await parseNaturalSearch(query);
   const result = await searchParts({
     q: parsed.keyword ?? parsed.partNumber ?? undefined,
@@ -86,5 +108,5 @@ export async function aiSearch(query: string): Promise<{ parsed: ParsedSearch; i
     category: parsed.category ?? undefined,
     limit: 20,
   });
-  return { parsed, ...result };
+  return { source: "ai", parsed, interpretation: describeInterpretation(parsed), ...result };
 }

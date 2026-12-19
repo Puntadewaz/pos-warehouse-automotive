@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { apiPost } from "@/lib/api-client";
-import { btnPrimary, inputCls, Notice, tableCls, tdCls, thCls, CATEGORY_LABEL } from "@/components/ui";
-import { formatIdr } from "@/lib/api-client";
+import { apiPost, formatIdr } from "@/lib/api-client";
+import { DEMO_EXAMPLE_QUERIES } from "@/lib/ai-mode";
+import { btnPrimary, DemoTag, inputCls, Notice, tableCls, tdCls, thCls } from "@/components/ui";
 
 type AiResult = {
-  parsed: { brand: string | null; model: string | null; year: number | null; category: string | null; keyword: string | null; partNumber: string | null };
+  source: "ai" | "demo";
+  interpretation: string;
   items: {
     id: string;
     name: string;
@@ -20,22 +21,21 @@ type AiResult = {
   total: number;
 };
 
-const EXAMPLE = "kampas rem depan Avanza 2015";
-
-/** Pencarian bahasa biasa. Jika AI belum aktif, pengguna diarahkan ke pencarian biasa (tidak diam-diam gagal). */
+/** Pencarian bahasa biasa. Dalam mode demo hasilnya contoh dari data seed, diberi label. */
 export function AiSearch() {
   const [query, setQuery] = useState("");
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<{ tone: "error" | "info"; text: string; fallbackQ?: string } | null>(null);
   const [result, setResult] = useState<AiResult | null>(null);
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (query.trim().length < 2) return;
+  async function runSearch(text: string) {
+    const q = text.trim();
+    if (q.length < 2) return;
+    setQuery(q);
     setPending(true);
     setNotice(null);
     setResult(null);
-    const response = await apiPost<AiResult>("/api/ai/search", { query: query.trim() });
+    const response = await apiPost<AiResult>("/api/ai/search", { query: q });
     setPending(false);
     if (response.ok) {
       setResult(response.data);
@@ -44,8 +44,13 @@ export function AiSearch() {
     setNotice({
       tone: response.code === "AI_NOT_CONFIGURED" ? "info" : "error",
       text: response.message,
-      fallbackQ: query.trim(),
+      fallbackQ: q,
     });
+  }
+
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void runSearch(query);
   }
 
   return (
@@ -56,7 +61,7 @@ export function AiSearch() {
           id="ai-query"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={`Coba: "${EXAMPLE}"`}
+          placeholder={`Coba: "${DEMO_EXAMPLE_QUERIES[0]}"`}
           maxLength={300}
           className={inputCls}
         />
@@ -64,6 +69,29 @@ export function AiSearch() {
           {pending ? "Mencari…" : "Cari dengan AI"}
         </button>
       </form>
+
+      <div className="flex flex-wrap items-center gap-2" aria-label="Contoh pertanyaan">
+        <span className="text-xs text-muted">Contoh:</span>
+        {DEMO_EXAMPLE_QUERIES.map((example) => (
+          <button
+            key={example}
+            type="button"
+            disabled={pending}
+            onClick={() => void runSearch(example)}
+            className="min-h-11 rounded-full border border-line px-3 text-xs text-text transition-colors hover:border-muted disabled:opacity-50"
+          >
+            {example}
+          </button>
+        ))}
+      </div>
+
+      {pending ? (
+        <div className="space-y-2 motion-safe:animate-pulse" role="status" aria-live="polite">
+          <span className="sr-only">Mencari…</span>
+          <div className="h-4 w-2/3 rounded bg-line/60" />
+          <div className="h-4 w-1/2 rounded bg-line/60" />
+        </div>
+      ) : null}
 
       {notice ? (
         <Notice tone={notice.tone}>
@@ -78,12 +106,10 @@ export function AiSearch() {
 
       {result ? (
         <div className="space-y-3">
-          <p className="text-xs text-muted">
-            Ditafsirkan sebagai:{" "}
-            {[result.parsed.brand, result.parsed.model, result.parsed.year, result.parsed.category ? CATEGORY_LABEL[result.parsed.category] : null, result.parsed.keyword]
-              .filter(Boolean)
-              .join(" · ") || "tidak ada filter yang terbaca"}
-          </p>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+            {result.source === "demo" ? <DemoTag /> : null}
+            <span>AI memahami: {result.interpretation}</span>
+          </div>
           <div className="overflow-x-auto rounded-xl border border-line">
             <table className={tableCls}>
               <thead>

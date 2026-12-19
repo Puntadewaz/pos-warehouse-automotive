@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatRupiah } from "@/lib/money";
 import { getDashboard } from "@/services/dashboard";
 import { Card, Empty, PageHeader, Stat } from "@/components/ui";
+import { ReorderPanel } from "@/components/ai-demo-panels";
 
 export default async function DashboardPage() {
   const data = await getDashboard();
@@ -15,7 +16,7 @@ export default async function DashboardPage() {
         <Stat label="Piutang lewat jatuh tempo" value={formatRupiah(data.receivables.totalOverdue)} tone={data.receivables.totalOverdue > 0 ? "danger" : undefined} />
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+      <div className="mt-6 grid items-start gap-4 lg:grid-cols-2">
         <Card>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold">Stok hampir habis</h2>
@@ -34,6 +35,7 @@ export default async function DashboardPage() {
             </ul>
           )}
         </Card>
+        <ReorderPanel />
         <Card>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold">Piutang bengkel &amp; grosir</h2>
