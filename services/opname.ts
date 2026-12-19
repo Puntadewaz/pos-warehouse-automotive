@@ -130,3 +130,86 @@ export async function recordStockIn(input: { idempotencyKey: string; partId: str
     throw error;
   }
 }
+
+export type MovementTypeFilter = "IN" | "SALE" | "ADJUSTMENT";
+export type MovementHistoryFilter = { type?: MovementTypeFilter; q?: string; since?: Date; limit?: number };
+
+export type MovementHistoryRow = {
+  id: string;
+  createdAt: Date;
+  type: "IN" | "SALE" | "ADJUSTMENT";
+  qty: number;
+  reason: string | null;
+  partName: string;
+  rack: string;
+  balanceAfter: number;
+  reference: string;
+};
+
+/**
+ * Riwayat stok untuk layar dan ekspor CSV. Hanya membaca.
+ * Saldo setelah tiap baris = stok sekarang dikurangi jumlah qty movement yang lebih baru (urutan createdAt, id).
+ */
+export async function listMovementHistory(filter: MovementHistoryFilter): Promise<MovementHistoryRow[]> {
+  const warehouseId = await getDefaultWarehouseId();
+  const where: Prisma.StockMovementWhereInput = { warehouseId };
+  if (filter.type) where.type = filter.type;
+  if (filter.since) where.createdAt = { gte: filter.since };
+  const q = filter.q?.trim();
+  if (q) {
+    where.part = {
+      OR: [
+        { name: { contains: q, mode: "insensitive" } },
+        { rack: { contains: q, mode: "insensitive" } },
+      ],
+    };
+  }
+
+  const rows = await db.stockMovement.findMany({
+    where,
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: Math.min(filter.limit ?? 200, 1000),
+    include: { part: { select: { name: true, rack: true } } },
+  });
+  if (rows.length === 0) return [];
+
+  const partIds = [...new Set(rows.map((r) => r.partId))];
+  const oldest = rows[rows.length - 1].createdAt;
+  const invoiceIds = rows.map((r) => r.invoiceId).filter((id): id is string => id !== null);
+  const [stockNow, newer, invoices] = await Promise.all([
+    stockByPart(db, warehouseId, partIds),
+    db.stockMovement.findMany({
+      where: { warehouseId, partId: { in: partIds }, createdAt: { gte: oldest } },
+      select: { id: true, partId: true, qty: true, createdAt: true },
+    }),
+    invoiceIds.length > 0
+      ? db.invoice.findMany({ where: { id: { in: invoiceIds } }, select: { id: true, number: true } })
+      : Promise.resolve([]),
+  ]);
+  const invoiceNumber = new Map(invoices.map((inv) => [inv.id, inv.number]));
+
+  return rows.map((row) => {
+    const isNewer = (m: { createdAt: Date; id: string }) =>
+      m.createdAt > row.createdAt || (m.createdAt.getTime() === row.createdAt.getTime() && m.id > row.id);
+    const newerQty = newer
+      .filter((m) => m.partId === row.partId && isNewer(m))
+      .reduce((sum, m) => sum + m.qty, 0);
+    const reference =
+      row.type === "SALE"
+        ? (row.invoiceId ? invoiceNumber.get(row.invoiceId) : undefined) ?? "Penjualan"
+        : row.type === "ADJUSTMENT"
+          ? row.opnameId ? `Opname ${row.opnameId.slice(0, 8)}` : "Penyesuaian"
+          : "Barang masuk";
+    return {
+      id: row.id,
+      createdAt: row.createdAt,
+      type: row.type,
+      qty: row.qty,
+      reason: row.reason,
+      partName: row.part.name,
+      rack: row.part.rack,
+      balanceAfter: (stockNow.get(row.partId) ?? 0) - newerQty,
+      reference,
+    };
+  });
+}
