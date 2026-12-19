@@ -51,9 +51,9 @@ function DemoPanel<T>({ title, description, url, actionLabel, isEmpty, emptyText
         {state.status === "loading" ? (
           <div className="space-y-2 motion-safe:animate-pulse" role="status" aria-live="polite">
             <span className="sr-only">Menyiapkan contoh…</span>
-            <div className="h-4 w-full rounded bg-line/60" />
-            <div className="h-4 w-4/5 rounded bg-line/60" />
-            <div className="h-4 w-3/5 rounded bg-line/60" />
+            <div className="h-4 w-full rounded bg-sunken" />
+            <div className="h-4 w-4/5 rounded bg-sunken" />
+            <div className="h-4 w-3/5 rounded bg-sunken" />
           </div>
         ) : null}
 
@@ -87,7 +87,7 @@ export function DunningPanel() {
       render={(data) => (
         <ul className="space-y-4">
           {data.drafts.map((draft) => (
-            <li key={draft.customerId} className="rounded-lg bg-ink p-4">
+            <li key={draft.customerId} className="rounded-control bg-raised p-4">
               <p className="text-sm font-medium">{draft.customerName}</p>
               <p className="mt-0.5 text-xs text-muted">
                 Sisa {formatRupiah(draft.totalOutstanding)}

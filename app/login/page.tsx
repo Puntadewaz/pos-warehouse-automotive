@@ -1,21 +1,31 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { LoginForm } from "@/components/login-form";
-import { Card } from "@/components/ui";
+import { CarIcon } from "@/components/icons";
 
 export default async function LoginPage() {
   if (await getCurrentUser()) redirect("/");
   return (
-    <main className="flex min-h-dvh items-center justify-center p-6">
-      <div className="w-full max-w-sm space-y-6">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Demo</p>
-          <h1 className="metal-text mt-2 inline-block text-2xl font-semibold tracking-tight">Gudang &amp; Penjualan Sparepart</h1>
-          <p className="mt-1 text-sm text-muted">Masuk dengan akun demo.</p>
+    <main className="flex min-h-dvh items-center justify-center bg-bg p-6">
+      <div className="w-full max-w-sm">
+        <div className="mb-6 flex items-center gap-3">
+          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-control bg-accent text-on-accent">
+            <CarIcon className="size-5" />
+          </span>
+          <div>
+            <p className="font-display text-base font-bold uppercase tracking-[0.04em] text-fg">Gudang Part</p>
+            <p className="text-meta text-muted">Demo · masuk dengan akun demo</p>
+          </div>
         </div>
-        <Card>
-          <LoginForm />
-        </Card>
+        {/* Garis amber 4px di tepi atas kartu: ciri khas panel instrumen (tokens.json: accent-top-rule). */}
+        <section className="overflow-hidden rounded-modal border border-line bg-surface">
+          <div aria-hidden="true" className="h-1 bg-accent" />
+          <div className="p-6">
+            <h1 className="font-display text-xl font-bold tracking-[0.01em] text-fg">Masuk</h1>
+            <p className="mt-1 mb-6 text-meta text-muted">Gudang &amp; Penjualan Sparepart</p>
+            <LoginForm />
+          </div>
+        </section>
       </div>
     </main>
   );

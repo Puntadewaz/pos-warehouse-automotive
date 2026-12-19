@@ -1,4 +1,4 @@
-import { CATEGORY_LABEL, tableCls, tdCls, thCls, Empty, StatusText } from "@/components/ui";
+import { CATEGORY_LABEL, Empty, ShelfCode, StatusText, tableCls, tableWrapCls, tdCls, thCls } from "@/components/ui";
 import { AlertIcon, BanIcon } from "@/components/icons";
 import { formatRupiah } from "@/lib/money";
 
@@ -18,7 +18,7 @@ type Item = {
 export function PartSearchTable({ items }: { items: Item[] }) {
   if (items.length === 0) return <Empty text="Tidak ada part yang cocok. Coba kata kunci lain." />;
   return (
-    <div className="overflow-x-auto rounded-card border border-line">
+    <div className={tableWrapCls}>
       <table className={tableCls}>
         <thead>
           <tr>
@@ -39,10 +39,10 @@ export function PartSearchTable({ items }: { items: Item[] }) {
             return (
               <tr key={item.id}>
                 <td className={tdCls}>
-                  <p>{item.name}</p>
+                  <p className="font-semibold text-fg">{item.name}</p>
                   <p className="text-xs text-muted">{CATEGORY_LABEL[item.category]}</p>
                 </td>
-                <td className={`${tdCls} font-mono text-xs`}>
+                <td className={`${tdCls} font-mono text-xs text-fg-2`}>
                   <p>{item.oemNumber}</p>
                   {item.aftermarketNumber ? <p className="text-muted">{item.aftermarketNumber}</p> : null}
                 </td>
@@ -50,11 +50,13 @@ export function PartSearchTable({ items }: { items: Item[] }) {
                   {item.fitments.slice(0, 3).map((f) => `${f.brand} ${f.model} ${f.yearFrom}–${f.yearTo}`).join(" · ")}
                   {item.fitments.length > 3 ? ` +${item.fitments.length - 3}` : ""}
                 </td>
-                <td className={`${tdCls} font-mono text-xs`}>{item.rack}</td>
+                <td className={tdCls}>
+                  <ShelfCode code={item.rack} />
+                </td>
                 <td className={`${tdCls} text-right`}>
-                  <p className="tabular-nums">{item.stock}</p>
+                  <p className="tabular-nums text-fg">{item.stock}</p>
                   {low ? (
-                    <div className="mt-0.5 flex justify-end">
+                    <div className="mt-1 flex justify-end">
                       <StatusText tone={out ? "danger" : "warn"} icon={out ? BanIcon : AlertIcon}>
                         {out ? "Habis" : "Hampir habis"}
                       </StatusText>

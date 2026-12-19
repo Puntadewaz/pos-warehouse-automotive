@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { listRecentSales } from "@/services/sales";
 import { formatRupiah } from "@/lib/money";
-import { Empty, PageHeader, TYPE_LABEL, btnPrimary, tableCls, tdCls, thCls } from "@/components/ui";
+import { Empty, PageHeader, TYPE_LABEL, btnPrimary, tableCls, tableWrapCls, tdCls, thCls } from "@/components/ui";
 
 export default async function SalesPage() {
   const sales = await listRecentSales(30);
@@ -15,7 +15,7 @@ export default async function SalesPage() {
       {sales.length === 0 ? (
         <Empty text="Belum ada nota." />
       ) : (
-        <div className="overflow-x-auto rounded-card border border-line">
+        <div className={tableWrapCls}>
           <table className={tableCls}>
             <thead>
               <tr>

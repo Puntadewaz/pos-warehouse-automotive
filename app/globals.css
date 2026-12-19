@@ -1,36 +1,63 @@
 @import "tailwindcss";
 
 /*
- * Design tokens: satu sumber untuk warna, radius, dan gradien metalik.
- * Komponen memakai kelas turunan (bg-panel, text-muted, rounded-card, bg-metal), tanpa nilai hardcoded.
+ * Token tema gelap otomotif (AFO-255), dipetakan dari design/redesign/tokens.json.
+ * Alur: primitive (graphite, amber, status) -> semantic (bg, fg, accent, status) -> komponen (kelas di components/ui.tsx).
+ * Komponen hanya memakai nama semantic di bawah, tanpa nilai hex langsung.
  */
 @theme {
-  --color-ink: #0c0f14;
-  --color-ink-2: #10141b;
-  --color-panel: #161b23;
-  --color-panel-2: #1c222c;
-  --color-line: #262d38;
-  --color-muted: #9aa4b2;
-  --color-text: #e8ecf2;
-  --color-accent: #f5a524;
-  --color-accent-strong: #ffb84d;
-  --color-on-accent: #1a1204;
-  --color-danger: #f0616d;
-  --color-ok: #4cc38a;
-  --color-warn: #f0b429;
+  /* Permukaan */
+  --color-bg: #0e1013;
+  --color-surface: #15181d;
+  --color-raised: #1c2026;
+  --color-sunken: #262b33;
+  --color-line: #2f363f;
+  --color-control: #6b7585;
 
-  --background-image-metal: linear-gradient(180deg, #ffd27a 0%, #f5a524 55%, #c27d0e 100%);
+  /* Teks */
+  --color-fg: #eef1f5;
+  --color-fg-2: #bfc6d1;
+  --color-muted: #959eac;
 
-  --radius-card: 0.75rem;
-  --radius-control: 0.625rem;
-}
+  /* Aksen amber: tombol utama, aktif, kode rak, tombol AI */
+  --color-accent: #ffc233;
+  --color-accent-hover: #ffd66b;
+  --color-accent-pressed: #e6a900;
+  --color-accent-soft: rgb(255 194 51 / 0.12);
+  --color-accent-line: rgb(255 194 51 / 0.5);
+  --color-on-accent: #17120a;
+  --color-focus: #ffd66b;
 
-/* Aksen metalik hanya untuk judul, tombol utama, dan logo. */
-@utility metal-text {
-  background-image: var(--background-image-metal);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  /* Status: selalu dipasangkan dengan ikon dan teks */
+  --color-ok: #43d495;
+  --color-warn: #ff9d45;
+  --color-danger: #ff6f6f;
+  --color-info: #86bdff;
+
+  /* Font */
+  --font-sans: Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Liberation Sans", sans-serif;
+  --font-display: Bahnschrift, "DIN Alternate", "Barlow Condensed", "Arial Narrow", "Liberation Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+
+  --text-page-title: 2rem;
+  --text-page-title--line-height: 1.1;
+  --text-kpi: 1.875rem;
+  --text-kpi--line-height: 1.1;
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.5;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-modal: 18px;
+  --radius-plate: 4px;
+
+  /* Elevasi: hanya modal yang memakai bayangan. Kartu memakai permukaan yang lebih terang. */
+  --shadow-pop: 0 24px 60px rgb(0 0 0 / 0.55);
+
+  /* Motion: 120-180ms. Dimatikan oleh prefers-reduced-motion di bawah. */
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 html {
@@ -38,39 +65,15 @@ html {
 }
 
 body {
-  background: var(--color-ink);
-  color: var(--color-text);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
-}
-
-/*
- * Kaca hanya untuk popover AI dan modal. Default-nya solid, jadi browser tanpa backdrop-filter
- * tetap terbaca. Kaca dipasang hanya jika didukung dan pengguna tidak meminta transparansi dikurangi.
- */
-.glass-popover {
-  background: var(--color-panel-2);
-}
-
-@supports (backdrop-filter: blur(1px)) {
-  .glass-popover {
-    background: color-mix(in srgb, var(--color-panel-2) 75%, transparent);
-    -webkit-backdrop-filter: blur(14px) saturate(1.3);
-    backdrop-filter: blur(14px) saturate(1.3);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .glass-popover {
-    background: var(--color-panel-2);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

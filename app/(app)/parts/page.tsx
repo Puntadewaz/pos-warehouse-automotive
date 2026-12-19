@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { PartSearchTable } from "@/components/part-search-table";
 import { AiSearchDisclosure } from "@/components/ai-search";
 import { listVehicleModels, searchParts } from "@/services/catalog";
-import { CATEGORY_LABEL, PageHeader, inputCls, labelCls } from "@/components/ui";
+import { CATEGORY_LABEL, PageHeader, btnPrimary, btnSecondary, inputCls, labelCls } from "@/components/ui";
+import { CartIcon, SearchIcon } from "@/components/icons";
 import { partsQuerySchema } from "@/lib/schemas";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -25,12 +27,22 @@ export default async function PartsPage({ searchParams }: { searchParams: Search
 
   return (
     <>
-      <PageHeader title="Cari Part" description="Cari lewat nama, nomor part (asli atau aftermarket), atau mobilnya." />
+      <PageHeader
+        title="Cari Part"
+        description="Cari lewat nama part, nomor part (asli atau aftermarket), atau mobilnya."
+        action={
+          <Link href="/sales/new" className={btnSecondary}>
+            <CartIcon className="size-4" />
+            Buka penjualan
+          </Link>
+        }
+      />
 
-      <form method="get" className="mb-3 grid gap-3 md:grid-cols-[2fr_1fr_1fr_120px_1fr_auto] md:items-end" role="search">
-        <div>
+      <form method="get" className="mb-3 grid gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_120px_minmax(0,1fr)_auto] md:items-end" role="search">
+        <div className="relative">
           <label htmlFor="q" className={labelCls}>Nama atau nomor part</label>
-          <input id="q" name="q" defaultValue={query.q ?? ""} className={inputCls} />
+          <SearchIcon aria-hidden="true" className="pointer-events-none absolute bottom-3.5 left-3.5 size-4 text-muted" />
+          <input id="q" name="q" defaultValue={query.q ?? ""} className={`${inputCls} pl-10`} />
         </div>
         <div>
           <label htmlFor="brand" className={labelCls}>Merk</label>
@@ -54,14 +66,14 @@ export default async function PartsPage({ searchParams }: { searchParams: Search
             {Object.entries(CATEGORY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </div>
-        <button type="submit" className="min-h-11 rounded-lg border border-line px-4 text-sm font-medium hover:border-muted">Cari</button>
+        <button type="submit" className={btnPrimary}>Cari</button>
       </form>
 
       <div className="mb-6">
         <AiSearchDisclosure />
       </div>
 
-      <p className="mb-3 text-xs text-muted">{result.total} part ditemukan{result.total > result.items.length ? `, menampilkan ${result.items.length}` : ""}</p>
+      <p className="mb-3 text-meta text-muted">{result.total} part ditemukan{result.total > result.items.length ? `, menampilkan ${result.items.length}` : ""}</p>
       <PartSearchTable items={result.items} />
     </>
   );

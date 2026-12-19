@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { apiPost, formatIdr, newIdempotencyKey } from "@/lib/api-client";
-import { btnPrimary, inputCls, Notice, tdCls, thCls, tableCls } from "@/components/ui";
+import { btnPrimary, inputCls, Notice, ShelfCode, tableCls, tableWrapCls, tdCls, thCls } from "@/components/ui";
 
 export type OpnameRow = { id: string; name: string; rack: string; systemQty: number; unitCost: number };
 
@@ -63,7 +63,7 @@ export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-card border border-line">
+      <div className={tableWrapCls}>
         <table className={tableCls}>
           <thead>
             <tr>
@@ -81,7 +81,7 @@ export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
               const err = fieldErrors[r.id];
               return (
                 <tr key={r.id}>
-                  <td className={`${tdCls} font-mono text-xs`}>{r.rack}</td>
+                  <td className={tdCls}><ShelfCode code={r.rack} /></td>
                   <td className={tdCls}>{r.name}</td>
                   <td className={`${tdCls} text-right tabular-nums`}>{r.systemQty}</td>
                   <td className={`${tdCls} text-right`}>
@@ -91,7 +91,8 @@ export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
                       value={raw ?? ""}
                       placeholder={String(r.systemQty)}
                       onChange={(e) => setCounts((p) => ({ ...p, [r.id]: e.target.value.replace(/[^0-9]/g, "") }))}
-                      className="min-h-9 w-24 rounded-md border border-line bg-ink px-2 text-right tabular-nums"
+                      aria-invalid={err ? true : undefined}
+                      className={`${inputCls} ml-auto w-28 text-right tabular-nums`}
                     />
                     {diff !== 0 ? <span className={`ml-2 text-xs tabular-nums ${diff < 0 ? "text-danger" : "text-ok"}`}>{diff > 0 ? "+" : ""}{diff}</span> : null}
                   </td>
@@ -122,7 +123,7 @@ export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
         </div>
         <div className="text-right">
           <p className="text-xs uppercase tracking-wide text-muted">Selisih bersih ({diffs.length} barang)</p>
-          <p className={`text-xl font-semibold tabular-nums ${netValue < 0 ? "text-danger" : netValue > 0 ? "text-ok" : "text-text"}`}>{formatIdr(netValue)}</p>
+          <p className={`text-xl font-semibold tabular-nums ${netValue < 0 ? "text-danger" : netValue > 0 ? "text-ok" : "text-fg"}`}>{formatIdr(netValue)}</p>
         </div>
       </div>
 

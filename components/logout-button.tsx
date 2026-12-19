@@ -4,9 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { apiPost } from "@/lib/api-client";
 import { LogoutIcon } from "@/components/icons";
-import { navItemCls } from "@/components/ui";
 
-/** Gaya disamakan dengan item menu sidebar; lebar ditentukan wrapper pemanggil (w-full). */
+/**
+ * Keluar: selebar sidebar, tanpa border, paling bawah (keputusan founder).
+ * Di md+ tombol melebar sampai tepi sidebar lewat margin negatif, sama dengan padding header.
+ */
 export function LogoutButton() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -14,7 +16,7 @@ export function LogoutButton() {
     <button
       type="button"
       disabled={pending}
-      className={`${navItemCls} w-full text-muted hover:bg-accent/10 hover:text-accent`}
+      className="inline-flex min-h-13 w-full items-center gap-3 whitespace-nowrap px-4 text-sm font-medium text-fg-2 transition-colors duration-150 ease-soft hover:bg-raised hover:text-accent disabled:cursor-not-allowed disabled:opacity-50 md:-mx-3 md:-mb-5 md:w-[calc(100%+1.5rem)] md:px-6"
       onClick={async () => {
         setPending(true);
         await apiPost("/api/auth/logout", {});
@@ -22,7 +24,7 @@ export function LogoutButton() {
         router.refresh();
       }}
     >
-      <LogoutIcon className="size-4 shrink-0" />
+      <LogoutIcon className="size-[18px] shrink-0" />
       Keluar
     </button>
   );

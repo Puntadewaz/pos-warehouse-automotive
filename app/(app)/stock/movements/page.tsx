@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { listStockMovements } from "@/services/opname";
 import { StockInForm } from "@/components/stock-in-form";
-import { Card, Empty, PageHeader, tableCls, tdCls, thCls } from "@/components/ui";
+import { Card, Empty, PageHeader, tableCls, tableWrapCls, tdCls, thCls } from "@/components/ui";
 
 const TYPE_TEXT: Record<string, string> = { IN: "Masuk", SALE: "Jual", ADJUSTMENT: "Penyesuaian" };
 
@@ -20,7 +20,7 @@ export default async function MovementsPage() {
       {movements.length === 0 ? (
         <Empty text="Belum ada riwayat stok." />
       ) : (
-        <div className="overflow-x-auto rounded-card border border-line">
+        <div className={tableWrapCls}>
           <table className={tableCls}>
             <thead>
               <tr>

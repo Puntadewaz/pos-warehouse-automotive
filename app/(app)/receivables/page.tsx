@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { receivablesByCustomer, receivableTotals } from "@/services/receivables";
 import { formatRupiah } from "@/lib/money";
-import { Empty, Kpi, PageHeader, StatusText, tableCls, tdCls, thCls } from "@/components/ui";
+import { Empty, Kpi, PageHeader, StatusText, tableCls, tableWrapCls, tdCls, thCls } from "@/components/ui";
 import { DunningPanel } from "@/components/ai-demo-panels";
 
 export default async function ReceivablesPage() {
@@ -27,7 +27,7 @@ export default async function ReceivablesPage() {
       {rows.length === 0 ? (
         <Empty text="Tidak ada piutang." />
       ) : (
-        <div className="overflow-x-auto rounded-card border border-line">
+        <div className={tableWrapCls}>
           <table className={tableCls}>
             <thead>
               <tr>

@@ -25,7 +25,7 @@ export default async function OpnamePage() {
         {adjustments.length === 0 ? (
           <p className="text-sm text-muted">Belum ada selisih tercatat.</p>
         ) : (
-          <ul className="divide-y divide-line rounded-card border border-line">
+          <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
             {adjustments.map((m) => (
               <li key={m.id} className="flex flex-wrap justify-between gap-2 px-4 py-3 text-sm">
                 <span>{m.part.name} <span className="font-mono text-xs text-muted">{m.part.rack}</span> · <span className="text-muted">{m.reason}</span></span>

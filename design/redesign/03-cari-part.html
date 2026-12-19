@@ -1,0 +1,241 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cari Part</title><style>
+:root{
+--bg:#0e1013;--s1:#15181d;--s2:#1c2026;--s3:#262b33;--line:#2f363f;--line2:#6b7585;
+--text:#eef1f5;--text2:#bfc6d1;--text3:#959eac;
+--accent:#ffc233;--accent2:#ffd66b;--onacc:#17120a;--accent-soft:rgba(255,194,51,.12);--accent-line:rgba(255,194,51,.5);
+--ok:#43d495;--warn:#ff9d45;--danger:#ff6f6f;--info:#86bdff;--focus:#ffd66b;
+--f-display:Bahnschrift,"DIN Alternate","Barlow Condensed","Arial Narrow",Liberation Sans,system-ui,sans-serif;
+--f-body:Inter,"Segoe UI",system-ui,-apple-system,Roboto,"Liberation Sans",sans-serif;
+--f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace;
+--r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:18px;
+--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;--sp-10:40px;
+--shadow-pop:0 24px 60px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:400 14px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:600}
+p{margin:0}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:-9999px}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.i-sm{width:16px;height:16px}
+.i-xs{width:14px;height:14px}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.mono{font-family:var(--f-mono);font-size:13px;color:var(--text2);letter-spacing:.02em;white-space:nowrap}
+.meta{color:var(--text3);font-size:13px}
+.hint{color:var(--text3);font-size:12px}
+.grow{flex:1;min-width:0}
+.stack{display:flex;flex-direction:column;gap:var(--sp-4)}
+.stack-lg{display:flex;flex-direction:column;gap:var(--sp-5)}
+
+/* ---------- app shell ---------- */
+.app{display:flex;min-height:100vh}
+.side{width:248px;flex:none;background:var(--s1);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:var(--sp-5) var(--sp-3);position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:var(--sp-3);align-items:center;padding:var(--sp-1) var(--sp-2) var(--sp-6)}
+.brand-mark{width:36px;height:36px;border-radius:var(--r-sm);background:var(--accent);color:var(--onacc);display:grid;place-items:center;flex:none}
+.brand-mark .i{width:20px;height:20px}
+.brand-name{font:700 17px/1.1 var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+.brand-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.nav{display:flex;flex-direction:column;gap:var(--sp-1);flex:1}
+.nav a{display:flex;align-items:center;gap:var(--sp-3);min-height:44px;padding:0 var(--sp-3);border-radius:var(--r-md);color:var(--text2);text-decoration:none;font-weight:500;position:relative}
+.nav a:hover,.nav a.is-hover{background:var(--s2);color:var(--accent)}
+.nav a[aria-current=page],.nav a.is-active{background:var(--accent-soft);color:var(--accent)}
+.nav a[aria-current=page]::before,.nav a.is-active::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--accent)}
+.logout{display:flex;align-items:center;gap:var(--sp-3);width:calc(100% + 24px);margin:0 -12px -20px;min-height:52px;padding:0 24px;border:0;background:transparent;color:var(--text2);font:inherit;font-weight:500;cursor:pointer;text-align:left}
+.logout:hover,.logout.is-hover{background:var(--s2);color:var(--accent)}
+
+.main{flex:1;min-width:0;padding:var(--sp-6) var(--sp-10) var(--sp-10)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--sp-4);margin-bottom:var(--sp-6);flex-wrap:wrap}
+h1.page{font:700 32px/1.1 var(--f-display);letter-spacing:.02em}
+.top .meta{margin-top:var(--sp-2)}
+.top-actions{display:flex;gap:var(--sp-3);align-items:center}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:44px;padding:0 var(--sp-5);border-radius:var(--r-md);border:1px solid transparent;font:600 14px/1 var(--f-body);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn .i{width:18px;height:18px}
+.btn-pri{background:var(--accent);color:var(--onacc)}
+.btn-pri:hover,.btn-pri.is-hover{background:var(--accent2)}
+.btn-pri:active,.btn-pri.is-active{background:#e6a900}
+.btn-sec{background:var(--s2);border-color:var(--line2);color:var(--text)}
+.btn-sec:hover,.btn-sec.is-hover{border-color:var(--accent);color:var(--accent)}
+.btn-ghost{background:transparent;color:var(--text2)}
+.btn-ghost:hover,.btn-ghost.is-hover{color:var(--text);background:var(--s2)}
+.btn-block{width:100%}
+.btn[aria-disabled=true],.btn:disabled,.btn.is-disabled{opacity:.42;cursor:not-allowed}
+.btn.is-loading{color:var(--onacc)}
+.btn-ai{background:none;border:0;padding:0 var(--sp-1);min-height:44px;color:var(--accent);font:600 14px/1 var(--f-body);cursor:pointer;display:inline-flex;align-items:center;gap:var(--sp-2);white-space:nowrap}
+.btn-ai .i{width:18px;height:18px}
+.btn-ai:hover,.btn-ai.is-hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.btn-ai[aria-disabled=true]{opacity:.42;cursor:not-allowed}
+.link{color:var(--accent);font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.link:hover{text-decoration:underline;text-underline-offset:4px}
+.icon-btn{width:44px;height:44px;border-radius:var(--r-md);border:1px solid transparent;background:transparent;color:var(--text2);display:grid;place-items:center;cursor:pointer;flex:none}
+.icon-btn:hover,.icon-btn.is-hover{background:var(--s2);color:var(--accent)}
+.icon-btn.is-danger:hover{color:var(--danger)}
+.spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block}
+
+/* ---------- surfaces ---------- */
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r-lg);min-width:0}
+.card-hd{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-4) var(--sp-5);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card-hd h2{font:600 16px/1.3 var(--f-body)}
+.card-bd{padding:var(--sp-5)}
+.card-ft{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-top:1px solid var(--line);flex-wrap:wrap}
+.count{font:600 13px/1 var(--f-body);color:var(--text2);background:var(--s3);padding:6px 10px;border-radius:99px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:var(--sp-5);align-items:start}
+.split-wide{grid-template-columns:minmax(0,1fr) 320px}
+.grid-2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--sp-5);align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-4);margin-bottom:var(--sp-5)}
+.kpi{background:var(--s1);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-4) var(--sp-5)}
+.kpi-l{font-size:13px;color:var(--text2);font-weight:500}
+.kpi-v{font:700 30px/1.1 var(--f-display);margin:var(--sp-2) 0 var(--sp-2);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.kpi-v .unit{font-size:18px;color:var(--text2);font-weight:600;margin-left:4px}
+.kpi-d{font-size:13px;color:var(--text3)}
+.kpi-d .st{margin-top:0}
+.bar{height:6px;border-radius:99px;background:var(--s3);overflow:hidden;margin-top:var(--sp-3)}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:inherit}
+
+/* ---------- status (ikon + warna + teks) ---------- */
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;white-space:nowrap;line-height:1.2}
+.st-ok{color:var(--ok)}.st-warn{color:var(--warn)}.st-bad{color:var(--danger)}.st-info{color:var(--info)}.st-mute{color:var(--text3)}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-size:12px;font-weight:600;color:var(--text3);text-align:left;padding:10px var(--sp-4);background:var(--s2);border-bottom:1px solid var(--line);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.tbl td{padding:12px var(--sp-4);border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover td,.tbl tbody tr.is-hover td{background:var(--s2)}
+.tbl tr.sel td{background:rgba(255,194,51,.07)}
+.tbl th.r,.tbl td.r{text-align:right}
+.tbl td.name b{font-weight:600;color:var(--text)}
+.tbl .sub{display:block;font-size:12px;color:var(--text3);margin-top:2px}
+.tbl .col-on{background:rgba(255,194,51,.09)}
+.tbl th.col-on{color:var(--accent)}
+.tbl .row-act{min-width:124px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mini{width:100%;border-collapse:collapse;font-size:13px}
+.mini td{padding:8px 0;border-top:1px solid var(--line)}
+.mini td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini tfoot td{font-weight:700;color:var(--text)}
+.rak{font:600 12px/1 var(--f-mono);letter-spacing:.08em;color:var(--accent);border:1.5px solid var(--accent-line);border-radius:4px;padding:4px 7px;white-space:nowrap;display:inline-block}
+.plate-note{font-size:12px;color:var(--text3)}
+
+.list{list-style:none;margin:0;padding:0}
+.li{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-5);border-bottom:1px solid var(--line);min-height:60px;flex-wrap:wrap}
+.li:last-child{border-bottom:0}
+.li-main{flex:1;min-width:160px}
+.li-name{font-weight:600}
+.li-code{font:500 12px/1.4 var(--f-mono);color:var(--text3);margin-top:2px;white-space:nowrap}
+.li-qty{font-size:13px;color:var(--text2);text-align:right;min-width:92px;font-variant-numeric:tabular-nums}
+.li-qty b{font-size:16px;color:var(--text);font-weight:700}
+.li .st{min-width:112px;justify-content:flex-end}
+
+/* ---------- AI (teks kuning, tanpa kotak; hasil diberi label) ---------- */
+.tag{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 var(--f-body);color:var(--accent);border:1px solid var(--accent-line);border-radius:99px;padding:5px 10px;margin-bottom:var(--sp-3)}
+.ai-panel{border-top:1px solid var(--accent-line);background:rgba(255,194,51,.045);padding:var(--sp-4) var(--sp-5) var(--sp-5)}
+.ai-panel h3{font:600 15px/1.3 var(--f-body);margin-bottom:var(--sp-1)}
+.ai-panel .meta{margin-bottom:var(--sp-3)}
+.ai-actions{display:flex;gap:var(--sp-3);margin-top:var(--sp-4);flex-wrap:wrap}
+.ai-card{padding:var(--sp-5);position:sticky;top:var(--sp-6)}
+.ai-card h2{font:600 16px/1.3 var(--f-body);margin-bottom:var(--sp-1)}
+.ai-card .meta{margin-bottom:var(--sp-4)}
+.ai-hit{list-style:none;border:1px solid var(--line);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4);margin-bottom:var(--sp-3);background:var(--s2)}
+.ai-hit.top{border-color:var(--accent-line);background:rgba(255,194,51,.07)}
+.ai-hit .hh{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);font-weight:600}
+.ai-hit .hm{font-size:12px;color:var(--text3);margin-top:4px}
+.ai-hit .hr{font-size:13px;color:var(--text2);margin-top:var(--sp-2)}
+.ai-foot{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-4)}
+.ai-alert{display:flex;gap:var(--sp-4);align-items:flex-start;border:1px solid var(--accent-line);background:rgba(255,194,51,.05);border-radius:var(--r-lg);padding:var(--sp-4) var(--sp-5);margin-bottom:var(--sp-5)}
+.ai-alert>.i{color:var(--warn);margin-top:2px}
+.ai-alert b{font-size:15px}
+.ai-alert p{color:var(--text2);margin-top:var(--sp-1)}
+.draft{margin:0 0 var(--sp-3);padding:var(--sp-4);background:var(--s2);border:1px solid var(--line);border-radius:var(--r-md);color:var(--text);font-size:14px;line-height:1.6}
+
+/* ---------- forms ---------- */
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+label,.label-s{font-size:13px;font-weight:600;color:var(--text2)}
+.input{height:44px;padding:0 14px;background:var(--s2);border:1px solid var(--line2);border-radius:var(--r-md);color:var(--text);font:inherit;width:100%;min-width:0}
+.input::placeholder{color:var(--text3);opacity:1}
+.input:focus,.input.is-focus{outline:2px solid var(--focus);outline-offset:1px;border-color:transparent}
+.input[aria-invalid=true],.input.is-error{border-color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger)}
+.input[disabled],.input.is-disabled{opacity:.5;cursor:not-allowed}
+.input-sm{height:40px;width:96px;text-align:right;font-variant-numeric:tabular-nums}
+.input-wrap{position:relative;display:flex;align-items:center;min-width:0}
+.input-wrap>.i{position:absolute;left:14px;color:var(--text3);pointer-events:none}
+.input-wrap .input.has-icon{padding-left:44px}
+.input-wrap .input.has-end{padding-right:52px}
+.input-wrap .icon-btn.end{position:absolute;right:4px}
+.input-wrap .prefix{position:absolute;left:14px;color:var(--text2);font-weight:600}
+.input-wrap .input.has-prefix{padding-left:44px;text-align:right;font-variant-numeric:tabular-nums;font-size:16px;font-weight:600}
+select.input{appearance:auto}
+textarea.input{height:auto;min-height:84px;padding:10px 14px;resize:vertical}
+.err{font-size:13px;color:var(--danger);display:flex;gap:6px;align-items:flex-start;font-weight:500}
+.err .i{width:16px;height:16px;margin-top:1px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--text2);font-weight:500}
+.check input{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;border:1.5px solid var(--line2);border-radius:5px;background:var(--s2);display:grid;place-items:center;flex:none;cursor:pointer}
+.check input:checked{background:var(--accent);border-color:var(--accent)}
+.check input:checked::after{content:"";width:10px;height:5px;border-left:2.5px solid var(--onacc);border-bottom:2.5px solid var(--onacc);transform:rotate(-45deg) translate(1px,-1px)}
+.check input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+.seg{display:inline-flex;background:var(--s2);border:1px solid var(--line2);border-radius:var(--r-md);padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{min-height:38px;padding:0 14px;border-radius:7px;border:0;background:transparent;color:var(--text2);font:600 14px/1 var(--f-body);cursor:pointer}
+.seg button:hover{color:var(--text)}
+.seg [aria-checked=true]{background:var(--accent);color:var(--onacc)}
+.seg-l{display:flex;flex-direction:column;gap:6px}
+.chips{display:flex;gap:var(--sp-2);flex-wrap:wrap;align-items:center}
+.chip{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:transparent;color:var(--text2);font:600 13px/1 var(--f-body);cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.searchbar{display:flex;gap:var(--sp-2);align-items:center;margin-bottom:var(--sp-3)}
+.searchbar .btn-pri{height:44px}
+.toolbar{display:flex;gap:var(--sp-3);align-items:center;margin-bottom:var(--sp-4);flex-wrap:wrap}
+.toolbar .input-wrap{flex:1 1 280px;max-width:420px}
+.filter-row{display:flex;gap:var(--sp-3);align-items:center;flex-wrap:wrap;margin-bottom:var(--sp-4)}
+.filter-row .field{width:200px}
+.sum{margin:0;display:flex;flex-direction:column;gap:var(--sp-2)}
+.sum div{display:flex;justify-content:space-between;color:var(--text2)}
+.sum dt{font-weight:500}
+.sum dd{margin:0;font-variant-numeric:tabular-nums}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line2);padding-top:var(--sp-4);margin-top:var(--sp-2)}
+.total span{font-weight:600;color:var(--text2)}
+.total b{font:700 32px/1.1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--text)}
+.summary .card-bd{display:flex;flex-direction:column;gap:var(--sp-4)}
+.ft-bar{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-4);padding:var(--sp-4) var(--sp-5);border-top:1px solid var(--line);flex-wrap:wrap}
+.ft-bar .sum-line{color:var(--text2);font-size:14px}
+.ft-bar .sum-line b{color:var(--text);font-variant-numeric:tabular-nums}
+.ft-bar .acts{display:flex;gap:var(--sp-3);align-items:center;flex-wrap:wrap}
+.pager{display:flex;justify-content:space-between;align-items:center;padding:var(--sp-3) var(--sp-5);border-top:1px solid var(--line);flex-wrap:wrap;gap:var(--sp-3)}
+
+/* ---------- login ---------- */
+.login{min-height:100vh;display:grid;place-items:center;padding:var(--sp-8);background-color:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;background-position:center}
+.login-card{width:440px;max-width:100%;background:var(--s1);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:var(--r-xl);padding:var(--sp-8)}
+.login-card .login-brand{margin-bottom:var(--sp-6)}
+.login-card h1{font:700 30px/1.1 var(--f-display);margin-bottom:var(--sp-2)}
+.login-card .meta{margin-bottom:var(--sp-6)}
+.login-card form{display:flex;flex-direction:column;gap:var(--sp-4)}
+.foot-note{margin-top:var(--sp-5);font-size:12px;color:var(--text3);text-align:center}
+
+/* ---------- dialog ---------- */
+.scrim{position:fixed;inset:0;background:rgba(4,5,7,.7);z-index:10}
+.dlg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:500px;max-width:calc(100vw - 32px);background:var(--s1);border:1px solid var(--line2);border-radius:var(--r-xl);box-shadow:var(--shadow-pop);z-index:11}
+.dlg-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-5) var(--sp-5) var(--sp-4)}
+.dlg-hd h2{font:700 20px/1.3 var(--f-display);letter-spacing:.02em}
+.dlg-hd .meta{margin-top:4px}
+.dlg-bd{padding:0 var(--sp-5) var(--sp-5)}
+.dlg-ft{display:flex;justify-content:flex-end;gap:var(--sp-3);padding:var(--sp-4) var(--sp-5);border-top:1px solid var(--line)}
+
+/* ---------- component sheet ---------- */
+.sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-5)}
+.cell{background:var(--s1);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-5);display:flex;flex-direction:column;gap:var(--sp-4)}
+.cell h2{font:600 15px/1.3 var(--f-body)}
+.cell-row{display:flex;gap:var(--sp-4);align-items:center;flex-wrap:wrap}
+.cap{font-size:12px;color:var(--text3);min-width:84px}
+.note-box{background:var(--s2);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4);font-size:13px;color:var(--text2)}
+.toast{display:flex;gap:var(--sp-3);align-items:center;background:var(--s3);border:1px solid var(--line2);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4);font-weight:500}
+.empty{text-align:center;padding:var(--sp-8) var(--sp-5);color:var(--text2)}
+.empty h3{font:600 16px/1.3 var(--f-body);color:var(--text);margin:var(--sp-3) 0 var(--sp-1)}
+.empty .i{width:32px;height:32px;color:var(--text3)}
+
+@media (max-width:1280px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1fr)}.ai-card{position:static}.grid-2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.side{display:none}.main{padding:var(--sp-4)}.sheet{grid-template-columns:1fr}}
+</style></head><body><a class="skip" href="#main">Lewati ke konten</a><div class="app"><aside class="side" aria-label="Navigasi"><div class="brand"><div class="brand-mark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M4 17v-4l2-5h12l2 5v4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg></div><div><div class="brand-name">Gudang Part</div><div class="brand-sub">Sparepart mobil · Gudang Utama</div></div></div><nav class="nav" aria-label="Menu utama"><a href="02-dashboard.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></a><a href="03-cari-part.html" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>Cari Part</span></a><a href="04-penjualan-nota.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2.5l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.9a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/></svg><span>Penjualan</span></a><a href="05-piutang.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18M16 15h2"/></svg><span>Piutang</span></a><a href="06-stok-opname.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/></svg><span>Stok Opname</span></a><a href="07-riwayat-stok.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Riwayat Stok</span></a></nav><button class="logout" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><span>Keluar</span></button></aside><main class="main" id="main"><header class="top"><div><h1 class="page">Cari Part</h1><p class="meta">Cari lewat nama part, nomor part, atau mobil dan tahun</p></div><div class="top-actions"><a class="btn btn-sec" href="04-penjualan-nota.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2.5l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.9a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/></svg>Buka penjualan</a></div></header><form class="searchbar" role="search" onsubmit="return false"><div class="input-wrap grow"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input class="input has-icon" type="search" aria-label="Cari part" value="kampas rem depan Avanza 2015"></div><button class="btn-ai" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z"/></svg>Cari dengan AI</button><button class="btn btn-pri" type="submit">Cari</button></form><div class="chips" role="group" aria-label="Filter mobil"><button class="chip" type="button" aria-pressed="true">Semua mobil</button><button class="chip" type="button" aria-pressed="false">Avanza</button><button class="chip" type="button" aria-pressed="false">Innova</button><button class="chip" type="button" aria-pressed="false">Xpander</button><button class="chip" type="button" aria-pressed="false">Calya / Agya</button><button class="chip" type="button" aria-pressed="false">Stok habis saja</button></div><div style="height:var(--sp-5)"></div><section class="split"><article class="card" aria-labelledby="res-t"><div class="card-hd"><h2 id="res-t">5 hasil dari 412 part</h2><span class="meta">Urut: paling cocok</span></div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Kode</th><th>Nama part</th><th>Kendaraan</th><th>Rak</th><th class="r">Stok</th><th>Status</th><th class="r">Eceran</th><th>Aksi</th></tr></thead><tbody><tr><td class="mono">BRK-PAD-006</td><td class="name"><b>Kampas rem depan</b></td><td>Avanza 2012–2019</td><td><span class="rak">R-01-1</span></td><td class="r num">14</td><td><span class="st st-ok"><svg class="i i-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg><span>Tersedia</span></span></td><td class="r num">Rp 365.000</td><td class="row-act"><button class="btn btn-sec" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah ke nota</button></td></tr><tr><td class="mono">BRK-PAD-014</td><td class="name"><b>Kampas rem depan</b></td><td>Innova Reborn</td><td><span class="rak">R-01-2</span></td><td class="r num">6</td><td><span class="st st-warn"><svg class="i i-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.5"/></svg><span>Hampir habis</span></span></td><td class="r num">Rp 385.000</td><td class="row-act"><button class="btn btn-sec" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah ke nota</button></td></tr><tr><td class="mono">BRK-PAD-007</td><td class="name"><b>Kampas rem belakang</b></td><td>Avanza 2012–2019</td><td><span class="rak">R-01-3</span></td><td class="r num">9</td><td><span class="st st-ok"><svg class="i i-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg><span>Tersedia</span></span></td><td class="r num">Rp 310.000</td><td class="row-act"><button class="btn btn-sec" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah ke nota</button></td></tr><tr><td class="mono">SHK-FRT-022</td><td class="name"><b>Shockbreaker depan</b></td><td>Avanza</td><td><span class="rak">R-03-2</span></td><td class="r num">12</td><td><span class="st st-ok"><svg class="i i-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg><span>Tersedia</span></span></td><td class="r num">Rp 640.000</td><td class="row-act"><button class="btn btn-sec" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah ke nota</button></td></tr><tr><td class="mono">SPK-IRD-007</td><td class="name"><b>Busi iridium (set 4)</b></td><td>Xpander</td><td><span class="rak">M-01-2</span></td><td class="r num">0</td><td><span class="st st-bad"><svg class="i i-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg><span>Habis</span></span></td><td class="r num">Rp 520.000</td><td class="row-act"><button class="btn btn-sec" type="button" aria-disabled="true" title="Stok habis">Tambah ke nota</button></td></tr></tbody></table></div></article><aside class="card ai-card" aria-labelledby="ai-t"><span class="tag"><svg class="i i-xs" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z"/></svg>Paket Pintar · contoh tampilan</span><h2 id="ai-t">Hasil pencarian AI</h2><p class="meta">Kueri: “kampas rem depan Avanza 2015”. Urutan disusun dari data gudang.</p><ol style="padding:0;margin:0"><li class="ai-hit top"><div class="hh"><span>Kampas rem depan</span><span class="rak">R-01-1</span></div><div class="hm">BRK-PAD-006 · Avanza 2012–2019 · stok 14</div><div class="hr">Paling cocok: nama part, mobil, dan tahun sama dengan kueri.</div></li><li class="ai-hit"><div class="hh"><span>Kampas rem depan</span><span class="rak">R-01-2</span></div><div class="hm">BRK-PAD-014 · Innova Reborn · stok 6</div><div class="hr">Mobil berbeda. Pakai hanya jika nomor part pelanggan cocok.</div></li><li class="ai-hit"><div class="hh"><span>Kampas rem belakang</span><span class="rak">R-01-3</span></div><div class="hm">BRK-PAD-007 · Avanza 2012–2019 · stok 9</div><div class="hr">Posisi berbeda (belakang). Ditampilkan karena mobil dan tahun sama.</div></li></ol><div class="ai-foot"><button class="btn btn-pri btn-block" type="button">Tambah hasil teratas ke nota</button><button class="btn-ai" type="button" style="justify-content:center">Cari biasa tanpa AI</button><p class="hint" style="text-align:center;margin-top:var(--sp-2)">AI hanya mengurutkan hasil. Cek nomor part sebelum menjual.</p></div></aside></section></main></div></body></html>

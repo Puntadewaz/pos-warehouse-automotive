@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { SparkleIcon } from "@/components/icons";
-import { DemoTag } from "@/components/ui";
+import { useId, useState } from "react";
+import { CheckIcon, CopyIcon, SparkleIcon } from "@/components/icons";
+import { btnAi, btnSecondary, DemoTag } from "@/components/ui";
 
 export type ReorderSuggestion = {
   id: string;
@@ -14,77 +14,67 @@ export type ReorderSuggestion = {
 };
 
 /**
- * Tombol tunggal di header section "Stok hampir habis". Klik membuka popover yang berisi semua saran
- * sekaligus. Popover ditutup dengan klik di luar, tombol Escape, atau klik tombolnya lagi.
- * Popover memakai posisi absolut sehingga tata letak dashboard tidak berubah saat terbuka.
+ * Satu tombol klik membuka SEMUA saran sekaligus, inline di bawah daftar (keputusan Dela, AFO-255).
+ * Tidak memakai popover: tata letak kartu berubah saat terbuka, dan dapat dibaca lewat keyboard dan layar sentuh.
  */
 export function ReorderSuggestions({ items }: { items: ReorderSuggestion[] }) {
   const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [copied, setCopied] = useState(false);
   const panelId = useId();
-  const titleId = useId();
 
-  useEffect(() => {
-    if (!open) return;
+  const copyText = items.map((item) => `${item.name} (${item.rack}): ${item.qty} pcs`).join("\n");
 
-    function onPointerDown(event: PointerEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+  async function copyList() {
+    try {
+      await navigator.clipboard.writeText(copyText);
+      setCopied(true);
+    } catch {
+      setCopied(false);
     }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      buttonRef.current?.focus();
-    }
-
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
+  }
 
   return (
-    <div ref={rootRef} className="relative inline-flex">
-      <button
-        ref={buttonRef}
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((value) => !value)}
-        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-1 text-xs font-medium text-accent transition-colors hover:text-accent-strong hover:underline underline-offset-4"
-      >
-        <SparkleIcon className="size-3.5 shrink-0" />
-        Lihat saran pesan ulang (AI)
-      </button>
+    <div className="border-t border-line">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((value) => !value)}
+          className={btnAi}
+        >
+          <SparkleIcon className="size-4 shrink-0" />
+          {open ? "Tutup saran pesan ulang" : "Lihat saran pesan ulang (AI)"}
+        </button>
+      </div>
 
       {open ? (
-        <div
-          id={panelId}
-          role="region"
-          aria-labelledby={titleId}
-          className="glass-popover absolute top-full left-0 z-20 mt-2 w-[min(24rem,calc(100vw-2rem))] rounded-card border border-white/15 p-4 text-left shadow-[0_12px_32px_#000a]"
-        >
+        <div id={panelId} className="border-t border-accent-line bg-accent-soft/40 px-5 py-4">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 id={titleId} className="text-sm font-semibold">Saran pesan ulang</h3>
             <DemoTag />
           </div>
-          <p className="mt-1 text-xs text-muted">Jumlah = 2 × minimum − stok sekarang.</p>
-          <ul className="mt-3 max-h-80 divide-y divide-line overflow-y-auto pr-2">
+          <h3 className="mt-3 text-[15px] font-semibold text-fg">Saran pesan ulang · {items.length} part</h3>
+          <p className="mt-1 text-meta text-muted">Dihitung dari stok minimum: 2 × minimum − stok sekarang. Belum dikirim ke pemasok.</p>
+          <ul className="mt-3 divide-y divide-line">
             {items.map((item) => (
-              <li key={item.id} className="flex items-start justify-between gap-3 py-2 text-sm">
+              <li key={item.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                 <span className="min-w-0">
-                  <span className="block truncate">{item.name}</span>
+                  <span className="block truncate text-fg">{item.name}</span>
                   <span className="font-mono text-xs text-muted">{item.rack}</span>
-                  <span className="block text-xs text-muted tabular-nums">
-                    Stok {item.stock} / min {item.minStock}
-                  </span>
                 </span>
-                <span className="shrink-0 font-medium tabular-nums text-accent">pesan {item.qty} pcs</span>
+                <span className="shrink-0 font-semibold tabular-nums text-fg">pesan {item.qty} pcs</span>
               </li>
             ))}
           </ul>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button type="button" onClick={() => void copyList()} className={btnSecondary}>
+              {copied ? <CheckIcon className="size-4" /> : <CopyIcon className="size-4" />}
+              {copied ? "Tersalin" : "Salin daftar"}
+            </button>
+            <button type="button" onClick={() => setOpen(false)} className="min-h-11 px-3 text-sm font-semibold text-fg-2 hover:text-fg">
+              Tutup saran
+            </button>
+          </div>
         </div>
       ) : null}
     </div>

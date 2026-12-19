@@ -5,7 +5,7 @@ import { useId, useState } from "react";
 import { apiPost, formatIdr } from "@/lib/api-client";
 import { DEMO_EXAMPLE_QUERIES } from "@/lib/ai-mode";
 import { SparkleIcon } from "@/components/icons";
-import { btnPrimary, Card, DemoTag, inputCls, Notice, tableCls, tdCls, thCls } from "@/components/ui";
+import { btnAi, btnPrimary, Card, DemoTag, inputCls, Notice, ShelfCode, tableCls, tableWrapCls, tdCls, thCls } from "@/components/ui";
 
 type AiResult = {
   source: "ai" | "demo";
@@ -23,8 +23,8 @@ type AiResult = {
 };
 
 /**
- * Pintu masuk pencarian AI. Sekunder: hanya tombol kecil di bawah pencarian biasa,
- * panel AI terbuka saat diklik dan tertutup secara default.
+ * Pintu masuk pencarian AI. Sekunder: teks amber tanpa kotak di bawah pencarian biasa.
+ * Panel AI terbuka saat diklik dan tertutup secara default.
  */
 export function AiSearchDisclosure() {
   const [open, setOpen] = useState(false);
@@ -37,7 +37,7 @@ export function AiSearchDisclosure() {
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 text-sm font-medium text-accent transition-colors hover:text-accent-strong hover:underline underline-offset-4"
+        className={btnAi}
       >
         <SparkleIcon className="size-4 shrink-0" />
         {open ? "Tutup pencarian AI" : "Coba cari dengan AI"}
@@ -45,7 +45,7 @@ export function AiSearchDisclosure() {
       {open ? (
         <Card>
           <div id={panelId}>
-            <h2 className="mb-3 text-sm font-semibold">Cari dengan bahasa biasa</h2>
+            <h2 className="mb-4 text-base font-semibold text-fg">Cari dengan bahasa biasa</h2>
             <AiSearch />
           </div>
         </Card>
@@ -104,14 +104,14 @@ export function AiSearch() {
       </form>
 
       <div className="flex flex-wrap items-center gap-2" aria-label="Contoh pertanyaan">
-        <span className="text-xs text-muted">Contoh:</span>
+        <span className="text-meta text-muted">Contoh:</span>
         {DEMO_EXAMPLE_QUERIES.map((example) => (
           <button
             key={example}
             type="button"
             disabled={pending}
             onClick={() => void runSearch(example)}
-            className="min-h-11 rounded-full border border-line px-3 text-xs text-text transition-colors hover:border-muted disabled:opacity-50"
+            className="min-h-11 rounded-full border border-control px-3.5 text-meta text-fg-2 transition-colors duration-150 ease-soft hover:border-accent hover:text-accent disabled:opacity-50"
           >
             {example}
           </button>
@@ -121,8 +121,8 @@ export function AiSearch() {
       {pending ? (
         <div className="space-y-2 motion-safe:animate-pulse" role="status" aria-live="polite">
           <span className="sr-only">Mencari…</span>
-          <div className="h-4 w-2/3 rounded bg-line/60" />
-          <div className="h-4 w-1/2 rounded bg-line/60" />
+          <div className="h-4 w-2/3 rounded bg-sunken" />
+          <div className="h-4 w-1/2 rounded bg-sunken" />
         </div>
       ) : null}
 
@@ -139,11 +139,11 @@ export function AiSearch() {
 
       {result ? (
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+          <div className="flex flex-wrap items-center gap-3 text-meta text-muted">
             {result.source === "demo" ? <DemoTag /> : null}
             <span>AI memahami: {result.interpretation}</span>
           </div>
-          <div className="overflow-x-auto rounded-card border border-line">
+          <div className={tableWrapCls}>
             <table className={tableCls}>
               <thead>
                 <tr>
@@ -160,9 +160,9 @@ export function AiSearch() {
                 ) : (
                   result.items.map((item) => (
                     <tr key={item.id}>
-                      <td className={tdCls}>{item.name}</td>
-                      <td className={`${tdCls} font-mono text-xs`}>{item.oemNumber}</td>
-                      <td className={tdCls}>{item.rack}</td>
+                      <td className={`${tdCls} font-semibold text-fg`}>{item.name}</td>
+                      <td className={`${tdCls} font-mono text-xs text-fg-2`}>{item.oemNumber}</td>
+                      <td className={tdCls}><ShelfCode code={item.rack} /></td>
                       <td className={`${tdCls} text-right tabular-nums`}>{item.stock}</td>
                       <td className={`${tdCls} text-right tabular-nums`}>{formatIdr(item.prices.retail)}</td>
                     </tr>
