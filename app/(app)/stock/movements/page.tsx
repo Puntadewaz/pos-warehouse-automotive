@@ -107,6 +107,7 @@ export default async function MovementsPage({ searchParams }: { searchParams: Se
                 <th className={`${thCls} text-right`}>Qty</th>
                 <th className={`${thCls} text-right`}>Saldo</th>
                 <th className={thCls}>Referensi</th>
+                <th className={thCls}>Oleh</th>
                 <th className={thCls}>Alasan</th>
               </tr>
             </thead>
@@ -119,6 +120,7 @@ export default async function MovementsPage({ searchParams }: { searchParams: Se
                   <td className={`${tdCls} text-right tabular-nums ${m.qty < 0 ? "text-danger" : "text-ok"}`}>{m.qty > 0 ? "+" : ""}{m.qty}</td>
                   <td className={`${tdCls} text-right tabular-nums`}>{m.balanceAfter}</td>
                   <td className={`${tdCls} font-mono text-xs text-fg-2`}>{m.reference}</td>
+                  <td className={tdCls}>{m.actorName ?? "–"}</td>
                   <td className={`${tdCls} text-muted`}>{m.reason ?? "–"}</td>
                 </tr>
               ))}

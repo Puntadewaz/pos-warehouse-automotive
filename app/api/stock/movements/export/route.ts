@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     await requireUser();
     const filter = parseMovementFilter(new URL(request.url).searchParams);
     const rows = await listMovementHistory({ ...filter, limit: 1000 });
-    const header = ["Waktu", "Jenis", "Part", "Rak", "Qty", "Saldo", "Referensi", "Alasan"];
+    const header = ["Waktu", "Jenis", "Part", "Rak", "Qty", "Saldo", "Referensi", "Oleh", "Alasan"];
     const lines = rows.map((r) =>
       [
         csvCell(`${formatDateIdShort(r.createdAt)} ${r.createdAt.toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" })}`),
@@ -31,6 +31,7 @@ export async function GET(request: Request) {
         csvCell(r.qty),
         csvCell(r.balanceAfter),
         csvCell(r.reference),
+        csvCell(r.actorName ?? "–"),
         csvCell(r.reason ?? "–"),
       ].join(","),
     );

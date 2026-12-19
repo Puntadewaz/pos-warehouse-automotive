@@ -48,6 +48,7 @@ model User {
   createdAt    DateTime  @default(now())
   sessions     Session[]
   drafts       Draft[]
+  stockMovements StockMovement[]
 }
 
 model Session {
@@ -193,6 +194,8 @@ model StockMovement {
   invoiceId   String?
   opnameId    String?
   opname      StockOpname? @relation(fields: [opnameId], references: [id])
+  createdById String?
+  createdBy   User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
   createdAt   DateTime     @default(now())
 
   @@index([warehouseId, partId])

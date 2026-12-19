@@ -20,19 +20,26 @@ export default async function PartsPage({ searchParams }: { searchParams: Search
     model: first(raw.model) || undefined,
     year: first(raw.year) || undefined,
     category: first(raw.category) || undefined,
+    habis: first(raw.habis) || undefined,
   });
   const query = parsed.success ? parsed.data : {};
-  const [result, vehicles] = await Promise.all([searchParts({ ...query, limit: 50 }), listVehicleModels()]);
+  const outOfStock = parsed.success && parsed.data.habis === "1";
+  const [result, vehicles] = await Promise.all([searchParts({ ...query, limit: 50, outOfStock }), listVehicleModels()]);
   const brands = [...new Set(vehicles.map((v) => v.brand))];
 
   const models = vehicles.map((v) => v.model);
-  const chipHref = (model?: string) => {
+  const chipHref = ({ model, habis }: { model?: string; habis?: boolean }) => {
     const params = new URLSearchParams();
     if (query.q) params.set("q", query.q);
     if (model) params.set("model", model);
+    if (habis) params.set("habis", "1");
     const qs = params.toString();
     return qs ? `/parts?${qs}` : "/parts";
   };
+  const chipClass = (active: boolean) =>
+    `inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold ${
+      active ? "border-accent bg-accent-soft text-accent" : "border-control text-fg-2 hover:border-accent hover:text-fg"
+    }`;
 
   return (
     <>
@@ -94,20 +101,25 @@ export default async function PartsPage({ searchParams }: { searchParams: Search
 
       <nav aria-label="Filter mobil" className="mb-6 flex flex-wrap gap-2">
         {[{ key: "", label: "Semua mobil" }, ...[...new Set(models)].map((m) => ({ key: m, label: m }))].map((chip) => {
-          const active = (query.model ?? "") === chip.key;
+          const active = (query.model ?? "") === chip.key && !outOfStock;
           return (
             <Link
               key={chip.key || "all"}
-              href={chipHref(chip.key || undefined)}
+              href={chipHref({ model: chip.key || undefined, habis: outOfStock })}
               aria-current={active ? "true" : undefined}
-              className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold ${
-                active ? "border-accent bg-accent-soft text-accent" : "border-control text-fg-2 hover:border-accent hover:text-fg"
-              }`}
+              className={chipClass(active)}
             >
               {chip.label}
             </Link>
           );
         })}
+        <Link
+          href={chipHref({ model: query.model, habis: !outOfStock })}
+          aria-current={outOfStock ? "true" : undefined}
+          className={chipClass(outOfStock)}
+        >
+          Stok habis saja
+        </Link>
       </nav>
 
       <div className="mb-6">

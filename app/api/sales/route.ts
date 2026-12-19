@@ -6,7 +6,7 @@ import { createSale } from "@/services/sales";
 
 export async function POST(request: Request) {
   return handleRoute(async (requestId) => {
-    await requireUser();
+    const user = await requireUser();
     assertJsonMutation(request);
     const body = saleSchema.parse(await readJson(request));
     const dueDate = body.dueDate ? parseDateOnly(body.dueDate) : null;
@@ -14,6 +14,7 @@ export async function POST(request: Request) {
       throw new AppError(400, "VALIDATION_FAILED", "Tanggal tidak valid", { dueDate: ["Tanggal tidak valid"] });
     }
     const sale = await createSale({
+      actorId: user.id,
       idempotencyKey: body.idempotencyKey,
       customerId: body.customerId,
       paymentTerm: body.paymentTerm,

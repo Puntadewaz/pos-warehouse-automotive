@@ -21,7 +21,7 @@ export type OpnameLineResult = {
  * Stok opname: stok sistem dibandingkan hasil hitung. Selisih dicatat sebagai
  * ADJUSTMENT (wajib ada alasan) dan dinilai dalam rupiah memakai harga modal.
  */
-export async function createOpname(input: { idempotencyKey: string; note: string | null; lines: OpnameLineInput[] }) {
+export async function createOpname(input: { idempotencyKey: string; note: string | null; lines: OpnameLineInput[]; actorId?: string | null }) {
   const existing = await db.stockOpname.findUnique({ where: { idempotencyKey: input.idempotencyKey } });
   if (existing) return { id: existing.id, replayed: true, lines: [] as OpnameLineResult[] };
 
@@ -65,6 +65,7 @@ export async function createOpname(input: { idempotencyKey: string; note: string
             unitCost: part.costPrice,
             reason: line.reason!.trim(),
             opnameId: opname.id,
+            createdById: input.actorId ?? null,
           },
         });
       }
@@ -98,7 +99,7 @@ export async function listStockMovements(filter: { partId?: string; limit?: numb
  * Idempoten: kunci yang sama (retry, dobel klik) mengembalikan movement yang sudah ada
  * dan tidak menambah stok lagi. Race antar-request dijaga unique index di database.
  */
-export async function recordStockIn(input: { idempotencyKey: string; partId: string; qty: number; reason: string }) {
+export async function recordStockIn(input: { idempotencyKey: string; partId: string; qty: number; reason: string; actorId?: string | null }) {
   const existing = await db.stockMovement.findUnique({ where: { idempotencyKey: input.idempotencyKey } });
   if (existing) return { id: existing.id, replayed: true };
 
@@ -117,6 +118,7 @@ export async function recordStockIn(input: { idempotencyKey: string; partId: str
           unitCost: part.costPrice,
           reason: input.reason.trim(),
           idempotencyKey: input.idempotencyKey,
+          createdById: input.actorId ?? null,
         },
       });
       return { id: movement.id, replayed: false };
@@ -144,6 +146,7 @@ export type MovementHistoryRow = {
   rack: string;
   balanceAfter: number;
   reference: string;
+  actorName: string | null;
 };
 
 /**
@@ -169,7 +172,7 @@ export async function listMovementHistory(filter: MovementHistoryFilter): Promis
     where,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: Math.min(filter.limit ?? 200, 1000),
-    include: { part: { select: { name: true, rack: true } } },
+    include: { part: { select: { name: true, rack: true } }, createdBy: { select: { name: true } } },
   });
   if (rows.length === 0) return [];
 
@@ -210,6 +213,7 @@ export async function listMovementHistory(filter: MovementHistoryFilter): Promis
       rack: row.part.rack,
       balanceAfter: (stockNow.get(row.partId) ?? 0) - newerQty,
       reference,
+      actorName: row.createdBy?.name ?? null,
     };
   });
 }

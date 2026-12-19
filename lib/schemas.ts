@@ -17,6 +17,7 @@ export const partsQuerySchema = z.object({
   model: z.string().max(60).optional(),
   year: z.coerce.number().int().min(1980).max(2100).optional(),
   category: z.enum(["MESIN", "REM", "KAKI_KAKI", "KELISTRIKAN", "BODY", "FILTER_OLI"]).optional(),
+  habis: z.enum(["1"]).optional(),
   limit: z.coerce.number().int().min(1).max(50).optional(),
   offset: z.coerce.number().int().min(0).max(100_000).optional(),
 });

@@ -10,6 +10,7 @@ export type SaleInput = {
   paymentTerm: PaymentTerm;
   dueDate: Date | null;
   lines: { partId: string; qty: number }[];
+  actorId?: string | null;
 };
 
 export type SaleResult = {
@@ -127,6 +128,7 @@ export async function createSale(input: SaleInput): Promise<SaleResult> {
           unitCost: l.unitCost,
           reason: `Penjualan ${number}`,
           invoiceId: invoice.id,
+          createdById: input.actorId ?? null,
         })),
       });
 

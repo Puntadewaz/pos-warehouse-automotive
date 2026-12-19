@@ -8,6 +8,8 @@ export type PartSearchInput = {
   model?: string;
   year?: number;
   category?: PartCategory;
+  /** Hanya part yang stok sekarangnya 0. Disaring sebelum paginasi agar total benar. */
+  outOfStock?: boolean;
   limit?: number;
   offset?: number;
 };
@@ -68,6 +70,14 @@ export async function searchParts(input: PartSearchInput): Promise<{ items: Part
         },
       },
     });
+  }
+
+  if (input.outOfStock) {
+    const warehouse = await getDefaultWarehouseId();
+    const candidates = await db.part.findMany({ where: and.length > 0 ? { AND: and } : {}, select: { id: true } });
+    const ids = candidates.map((p) => p.id);
+    const stockOfCandidates = await stockByPart(db, warehouse, ids);
+    and.push({ id: { in: ids.filter((id) => (stockOfCandidates.get(id) ?? 0) <= 0) } });
   }
 
   if (and.length > 0) where.AND = and;
