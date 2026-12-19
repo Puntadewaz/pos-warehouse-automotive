@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { formatRupiah } from "@/lib/money";
 import { getDashboard, reorderQty } from "@/services/dashboard";
-import { Card, DemoTag, Empty, PageHeader, Stat } from "@/components/ui";
+import { Card, DemoTag, Empty, Kpi, PageHeader } from "@/components/ui";
 import { ReorderSuggestions } from "@/components/reorder-suggestions";
+import { AlertIcon } from "@/components/icons";
 
 export default async function DashboardPage() {
   const data = await getDashboard();
+  const { totalOutstanding, totalOverdue } = data.receivables;
+  // Busur hanya untuk rasio nyata dari data. Target penjualan harian belum ada di data, jadi kartu itu tanpa busur.
+  const overdueShare = totalOutstanding > 0 ? (totalOverdue / totalOutstanding) * 100 : 0;
   const reorderItems = data.lowStock.map((p) => ({
     id: p.id,
     name: p.name,
@@ -18,10 +22,17 @@ export default async function DashboardPage() {
     <>
       <PageHeader title="Dashboard" description="Kondisi toko hari ini" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Penjualan hari ini" value={formatRupiah(data.salesToday.total)} hint={`${data.salesToday.count} nota`} />
-        <Stat label="Stok hampir habis" value={String(data.lowStockCount)} hint="di bawah stok minimum" tone={data.lowStockCount > 0 ? "warn" : undefined} />
-        <Stat label="Total piutang" value={formatRupiah(data.receivables.totalOutstanding)} hint={`${data.receivables.openInvoices} nota tempo terbuka`} />
-        <Stat label="Piutang lewat jatuh tempo" value={formatRupiah(data.receivables.totalOverdue)} tone={data.receivables.totalOverdue > 0 ? "danger" : undefined} />
+        <Kpi label="Penjualan hari ini" value={formatRupiah(data.salesToday.total)} hint={`${data.salesToday.count} nota`} />
+        {/* Sengaja tanpa busur: jumlah part di bawah minimum bukan progres, busur akan menyesatkan. */}
+        <Kpi label="Stok hampir habis" value={String(data.lowStockCount)} hint="di bawah stok minimum" tone={data.lowStockCount > 0 ? "warn" : "default"} />
+        <Kpi label="Total piutang" value={formatRupiah(totalOutstanding)} hint={`${data.receivables.openInvoices} nota tempo terbuka`} />
+        <Kpi
+          label="Piutang lewat jatuh tempo"
+          value={formatRupiah(totalOverdue)}
+          hint={`${Math.round(overdueShare)}% dari total piutang`}
+          tone={totalOverdue > 0 ? "danger" : "default"}
+          progress={overdueShare}
+        />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
@@ -41,7 +52,10 @@ export default async function DashboardPage() {
               {data.lowStock.map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                   <span>{p.name} <span className="font-mono text-xs text-muted">{p.rack}</span></span>
-                  <span className="tabular-nums text-warn">{p.stock} / min {p.minStock}</span>
+                  <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap tabular-nums text-warn">
+                    <AlertIcon className="size-3.5 shrink-0" />
+                    {p.stock} / min {p.minStock}
+                  </span>
                 </li>
               ))}
             </ul>

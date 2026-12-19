@@ -64,7 +64,7 @@ export function ReorderSuggestions({ items }: { items: ReorderSuggestion[] }) {
           id={panelId}
           role="region"
           aria-labelledby={titleId}
-          className="absolute top-full left-0 z-20 mt-2 w-[min(24rem,calc(100vw-2rem))] rounded-xl border border-line bg-panel p-4 text-left shadow-lg"
+          className="glass-popover absolute top-full left-0 z-20 mt-2 w-[min(24rem,calc(100vw-2rem))] rounded-card border border-white/15 p-4 text-left shadow-[0_12px_32px_#000a]"
         >
           <div className="flex flex-wrap items-center gap-2">
             <h3 id={titleId} className="text-sm font-semibold">Saran pesan ulang</h3>

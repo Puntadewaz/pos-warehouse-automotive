@@ -143,7 +143,7 @@ export function AiSearch() {
             {result.source === "demo" ? <DemoTag /> : null}
             <span>AI memahami: {result.interpretation}</span>
           </div>
-          <div className="overflow-x-auto rounded-xl border border-line">
+          <div className="overflow-x-auto rounded-card border border-line">
             <table className={tableCls}>
               <thead>
                 <tr>

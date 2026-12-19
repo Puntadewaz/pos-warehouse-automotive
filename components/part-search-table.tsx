@@ -1,4 +1,5 @@
-import { CATEGORY_LABEL, tableCls, tdCls, thCls, Empty } from "@/components/ui";
+import { CATEGORY_LABEL, tableCls, tdCls, thCls, Empty, StatusText } from "@/components/ui";
+import { AlertIcon, BanIcon } from "@/components/icons";
 import { formatRupiah } from "@/lib/money";
 
 type Item = {
@@ -17,7 +18,7 @@ type Item = {
 export function PartSearchTable({ items }: { items: Item[] }) {
   if (items.length === 0) return <Empty text="Tidak ada part yang cocok. Coba kata kunci lain." />;
   return (
-    <div className="overflow-x-auto rounded-xl border border-line">
+    <div className="overflow-x-auto rounded-card border border-line">
       <table className={tableCls}>
         <thead>
           <tr>
@@ -34,6 +35,7 @@ export function PartSearchTable({ items }: { items: Item[] }) {
         <tbody>
           {items.map((item) => {
             const low = item.stock <= item.minStock;
+            const out = item.stock === 0;
             return (
               <tr key={item.id}>
                 <td className={tdCls}>
@@ -49,7 +51,16 @@ export function PartSearchTable({ items }: { items: Item[] }) {
                   {item.fitments.length > 3 ? ` +${item.fitments.length - 3}` : ""}
                 </td>
                 <td className={`${tdCls} font-mono text-xs`}>{item.rack}</td>
-                <td className={`${tdCls} text-right tabular-nums ${low ? "text-warn" : ""}`}>{item.stock}</td>
+                <td className={`${tdCls} text-right`}>
+                  <p className="tabular-nums">{item.stock}</p>
+                  {low ? (
+                    <div className="mt-0.5 flex justify-end">
+                      <StatusText tone={out ? "danger" : "warn"} icon={out ? BanIcon : AlertIcon}>
+                        {out ? "Habis" : "Hampir habis"}
+                      </StatusText>
+                    </div>
+                  ) : null}
+                </td>
                 <td className={`${tdCls} text-right tabular-nums`}>{formatRupiah(item.prices.retail)}</td>
                 <td className={`${tdCls} text-right tabular-nums`}>{formatRupiah(item.prices.workshop)}</td>
                 <td className={`${tdCls} text-right tabular-nums`}>{formatRupiah(item.prices.wholesale)}</td>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup Opsi B — Dark premium otomotif</title>
+<style>
+:root{--ink:#0c0f14;--ink2:#10141b;--panel:#161b23;--panel2:#1c222c;--line:#262d38;--muted:#9aa4b2;--text:#e8ecf2;
+--gold:#f5a524;--gold2:#ffb84d;--danger:#f0616d;--ok:#4cc38a;--warn:#f0b429;
+--metal:linear-gradient(180deg,#ffd27a 0%,#f5a524 55%,#c27d0e 100%);--r:12px}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--text);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;display:flex;min-height:100vh}
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+/* sidebar */
+aside{width:248px;background:var(--ink2);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 14px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:10px;padding:0 8px 22px}
+.logo .mark{width:38px;height:38px;border-radius:10px;background:var(--metal);display:grid;place-items:center;color:#1a1204;box-shadow:inset 0 1px 0 #fff6,0 2px 6px #0008}
+.logo b{font-size:16px;letter-spacing:.02em;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;color:var(--muted);font-size:12px}
+nav{display:flex;flex-direction:column;gap:4px;flex:1}
+nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:500;border-left:3px solid transparent}
+nav a:hover{background:var(--panel);color:var(--gold2)}
+nav a[aria-current=page]{background:var(--panel2);color:var(--gold);border-left-color:var(--gold)}
+.logout{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.logout:hover{border-color:var(--danger);color:var(--danger)}
+/* main */
+main{flex:1;padding:28px 36px;min-width:0}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;gap:16px}
+h1{margin:0;font-size:30px;letter-spacing:.01em;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.sub{color:var(--muted);font-size:14px;margin-top:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:10px;font:inherit;font-weight:700;color:#1a1204;background:var(--metal);box-shadow:inset 0 1px 0 #fff7,0 2px 8px #f5a52433;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;text-align:center}
+.kpi h2{margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.gauge{width:170px;margin:10px auto 0}
+.gauge svg{width:170px;height:100px;stroke-width:12;overflow:visible}
+.gauge .v{margin-top:6px;font-size:22px;font-weight:700;white-space:nowrap;margin-left:-20px;margin-right:-20px}
+.kpi p{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.kpi .st{display:inline-flex;gap:6px;align-items:center;font-weight:600}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--danger)}
+/* table */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.card>.hd{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.card h3{margin:0;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 18px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--ink2)}
+td.r,th.r{text-align:right}
+tbody tr:hover{background:var(--panel2)}tbody tr:last-child td{border-bottom:0}
+.sku{color:var(--muted);font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px}
+.badge svg{width:16px;height:16px}
+.ai{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--gold2);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.ai:hover{border-color:var(--gold)}
+.acts{display:flex;align-items:center;gap:12px}.ai{min-height:44px;padding:0 16px;font-size:14px}
+/* popover */
+.pw{position:relative;display:inline-block}
+.pop{position:absolute;right:0;top:calc(100% + 8px);width:340px;padding:16px;border-radius:14px;z-index:5;text-align:left;
+background:#1c222cf2;border:1px solid #ffffff26;box-shadow:0 12px 32px #000a;white-space:normal}
+@supports (backdrop-filter:blur(1px)){.pop{background:#1c222c99;-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}}
+@media (prefers-reduced-transparency:reduce){.pop{background:#1c222c;backdrop-filter:none;-webkit-backdrop-filter:none}}
+.pop[hidden]{display:none}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:99px;background:#f5a5241f;color:var(--gold2);border:1px solid #f5a52455;margin-bottom:8px}
+.pop h4{margin:0 0 6px;font-size:14px}.pop p{margin:0 0 10px;font-size:13px;color:#cdd4de}
+.pop .row{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-top:1px solid #ffffff1a}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){aside{display:none}main{padding:16px}.kpis{grid-template-columns:1fr}.card{overflow-x:auto}}
+</style></head><body>
+<aside>
+ <div class="logo"><div class="mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12l4-4M12 4v2M4 12h2"/></svg></div><div><b>Gudang Part</b><small>Sparepart Mobil</small></div></div>
+ <nav aria-label="Menu utama">
+  <a href="#" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+  <a href="#"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Cari Part</a>
+  <a href="#"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h3l2.5 11h10L21 8H7"/></svg>Penjualan</a>
+  <a href="#"><svg viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M3 7l2-3h12M17 14h2"/></svg>Piutang</a>
+  <a href="#"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12l2 2 4-4"/></svg>Stok Opname</a>
+  <a href="#"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-7 3.5M3 4v3.5h3.5M12 7v5l3 2"/></svg>Riwayat Stok</a>
+ </nav>
+ <button class="logout"><svg viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 00-2 2v12a2 2 0 002 2h4M16 8l4 4-4 4M20 12H9"/></svg>Keluar</button>
+</aside>
+<main>
+ <header class="top"><div><h1>Dashboard</h1><div class="sub">Sabtu, 19 Desember 2026 · Gudang Utama</div></div>
+ <div class="acts"><span class="pw"><button class="ai" aria-expanded="false" aria-controls="pop" onclick="var p=document.getElementById('pop');p.hidden=!p.hidden;this.setAttribute('aria-expanded',!p.hidden)"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>Saran pesan ulang (AI)</button><div class="pop" id="pop" role="dialog" aria-label="Saran pesan ulang" hidden><span class="tag">Paket Pintar · contoh tampilan</span><h4>3 part perlu dipesan ulang</h4><p>Berdasarkan laju penjualan 30 hari terakhir.</p><div class="row"><span>Kampas rem depan Innova</span><b class="num">24 pcs</b></div><div class="row"><span>Filter oli Avanza</span><b class="num">36 pcs</b></div><div class="row"><span>Busi Xpander</span><b class="num">40 pcs</b></div><div class="row"><span>Estimasi biaya total</span><b class="num">Rp 11.480.000</b></div></div></span><button class="btn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Penjualan Baru</button></div></header>
+
+ <section class="kpis" aria-label="Ringkasan">
+  <!-- busur: pathLength=100, dash = persen terisi -->
+  <article class="kpi"><h2>Penjualan hari ini</h2><div class="gauge"><svg viewBox="0 0 170 100" role="img" aria-label="68 persen dari target harian"><path d="M15 90A70 70 0 0 1 155 90" stroke="#262d38" pathLength="100"/><path d="M15 90A70 70 0 0 1 155 90" stroke="#f5a524" pathLength="100" stroke-dasharray="68 100"/></svg><div class="v num">Rp 8.450.000</div></div><p><span class="st ok"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M5 12l5 5 9-10"/></svg>68%</span> dari target Rp 12.500.000</p></article>
+  <article class="kpi"><h2>Stok hampir habis</h2><div class="gauge"><svg viewBox="0 0 170 100" role="img" aria-label="14 dari 412 jenis part"><path d="M15 90A70 70 0 0 1 155 90" stroke="#262d38" pathLength="100"/><path d="M15 90A70 70 0 0 1 155 90" stroke="#f0b429" pathLength="100" stroke-dasharray="34 100"/></svg><div class="v num">14 part</div></div><p><span class="st warn"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg>Perlu dipesan</span> dari 412 jenis</p></article>
+  <article class="kpi"><h2>Total piutang</h2><div class="gauge"><svg viewBox="0 0 170 100" role="img" aria-label="42 persen dari batas kredit"><path d="M15 90A70 70 0 0 1 155 90" stroke="#262d38" pathLength="100"/><path d="M15 90A70 70 0 0 1 155 90" stroke="#f5a524" pathLength="100" stroke-dasharray="42 100"/></svg><div class="v num">Rp 23.780.000</div></div><p><span class="st ok"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M5 12l5 5 9-10"/></svg>Terkendali</span> · 9 pelanggan</p></article>
+  <article class="kpi"><h2>Piutang lewat jatuh tempo</h2><div class="gauge"><svg viewBox="0 0 170 100" role="img" aria-label="27 persen dari total piutang"><path d="M15 90A70 70 0 0 1 155 90" stroke="#262d38" pathLength="100"/><path d="M15 90A70 70 0 0 1 155 90" stroke="#f0616d" pathLength="100" stroke-dasharray="27 100"/></svg><div class="v num">Rp 6.420.000</div></div><p><span class="st bad"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16v.5"/></svg>27%</span> dari total · 3 pelanggan</p></article>
+ </section>
+
+ <section class="card">
+  <div class="hd"><h3>Stok part</h3><span class="sub">Menampilkan 8 dari 412</span></div>
+  <table><thead><tr><th>Kode</th><th>Nama part</th><th>Kendaraan</th><th class="r">Stok</th><th class="r">Min.</th><th class="r">Harga jual</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
+  <tr><td class="sku">FLT-OLI-001</td><td>Filter oli</td><td>Avanza / Xenia</td><td class="r num">48</td><td class="r num">20</td><td class="r num">Rp 45.000</td><td><span class="badge ok"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Aman</span></td><td></td></tr>
+  <tr><td class="sku">BRK-PAD-014</td><td>Kampas rem depan</td><td>Innova Reborn</td><td class="r num">6</td><td class="r num">10</td><td class="r num">Rp 385.000</td><td><span class="badge warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg>Hampir habis</span></td>
+   <td></td></tr>
+  <tr><td class="sku">SPK-IRD-007</td><td>Busi iridium (set 4)</td><td>Xpander</td><td class="r num">0</td><td class="r num">8</td><td class="r num">Rp 520.000</td><td><span class="badge bad"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Habis</span></td><td></td></tr>
+  <tr><td class="sku">SHK-FRT-022</td><td>Shockbreaker depan</td><td>Avanza</td><td class="r num">12</td><td class="r num">6</td><td class="r num">Rp 640.000</td><td><span class="badge ok"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Aman</span></td><td></td></tr>
+  <tr><td class="sku">ACC-AKI-003</td><td>Aki 45Ah MF</td><td>Calya / Agya</td><td class="r num">5</td><td class="r num">5</td><td class="r num">Rp 985.000</td><td><span class="badge warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg>Hampir habis</span></td><td></td></tr>
+  <tr><td class="sku">BLT-TMG-009</td><td>Tali kipas (V-belt)</td><td>Innova Diesel</td><td class="r num">31</td><td class="r num">10</td><td class="r num">Rp 175.000</td><td><span class="badge ok"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Aman</span></td><td></td></tr>
+  <tr><td class="sku">LMP-HDL-030</td><td>Bohlam LED H4</td><td>Xpander</td><td class="r num">17</td><td class="r num">8</td><td class="r num">Rp 210.000</td><td><span class="badge ok"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Aman</span></td><td></td></tr>
+  <tr><td class="sku">FLT-UDR-011</td><td>Filter udara</td><td>Avanza / Veloz</td><td class="r num">3</td><td class="r num">12</td><td class="r num">Rp 95.000</td><td><span class="badge warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg>Hampir habis</span></td><td></td></tr>
+  </tbody></table>
+ </section>
+</main>
+<script>if(location.hash==='#pop'){var p=document.getElementById('pop');p.hidden=false}</script></body></html>

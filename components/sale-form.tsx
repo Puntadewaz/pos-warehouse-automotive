@@ -132,7 +132,7 @@ export function SaleForm({ customers }: { customers: Customer[] }) {
           ) : null}
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-line">
+        <div className="overflow-x-auto rounded-card border border-line">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="text-xs uppercase tracking-wide text-muted">
@@ -180,7 +180,7 @@ export function SaleForm({ customers }: { customers: Customer[] }) {
         </div>
       </div>
 
-      <aside className="h-fit space-y-4 rounded-xl border border-line bg-panel p-5">
+      <aside className="h-fit space-y-4 rounded-card border border-line bg-panel p-5">
         <p className="text-xs font-medium uppercase tracking-wide text-muted">Ringkasan nota</p>
         <p className="text-3xl font-semibold tabular-nums">{formatIdr(total)}</p>
         <p className="text-xs text-muted">{lines.length} jenis barang · stok berkurang otomatis saat disimpan</p>

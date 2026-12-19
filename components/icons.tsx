@@ -104,4 +104,34 @@ export function LogoutIcon(props: IconProps) {
   );
 }
 
+/** Peringatan stok/piutang: segitiga dengan tanda seru. Selalu dipasangkan dengan teks status. */
+export function AlertIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 3l10 18H2z" />
+      <path d="M12 10v5M12 18v.01" />
+    </Icon>
+  );
+}
+
+/** Status aman atau lunas. */
+export function CheckIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8 12l3 3 5-6" />
+    </Icon>
+  );
+}
+
+/** Status habis (stok nol). */
+export function BanIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9 9l6 6M15 9l-6 6" />
+    </Icon>
+  );
+}
+
 export type IconComponent = ComponentType<IconProps>;

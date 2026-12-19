@@ -63,7 +63,7 @@ export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-xl border border-line">
+      <div className="overflow-x-auto rounded-card border border-line">
         <table className={tableCls}>
           <thead>
             <tr>
