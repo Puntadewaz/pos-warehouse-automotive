@@ -86,6 +86,95 @@ export async function dueSoonTotals(days = 14) {
   };
 }
 
+export type DueState = "LUNAS" | "OVERDUE" | "DUE_SOON" | "LATER" | "NO_DUE_DATE";
+
+export type ReceivableInvoice = {
+  id: string;
+  number: string;
+  dueDate: string | null;
+  outstanding: number;
+  overdue: boolean;
+};
+
+/** Baris "Saldo per bengkel": termasuk bengkel yang sudah lunas (saldo 0) agar filter Lunas bisa menampilkannya. */
+export type ReceivableAccount = {
+  customerId: string;
+  customerName: string;
+  outstanding: number;
+  overdue: number;
+  openInvoices: ReceivableInvoice[];
+  oldestInvoiceNumber: string | null;
+  oldestDueDate: string | null;
+  /** Status berdasarkan nota tertua yang belum lunas. Negatif = sudah lewat jatuh tempo. */
+  dueState: DueState;
+  dueInDays: number | null;
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Daftar saldo per bengkel untuk layar Piutang. Hanya membaca; memakai rumus sisa tagihan
+ * yang sama dengan receivablesByCustomer. Diurutkan: jatuh tempo paling dekat dulu, lunas di bawah.
+ */
+export async function receivableAccounts(): Promise<ReceivableAccount[]> {
+  const today = todayWibDate();
+  const invoices = await outstandingByInvoice();
+  const byCustomer = new Map<string, typeof invoices>();
+  for (const inv of invoices) {
+    const list = byCustomer.get(inv.customerId) ?? [];
+    list.push(inv);
+    byCustomer.set(inv.customerId, list);
+  }
+
+  const customers = await db.customer.findMany({
+    where: { id: { in: [...byCustomer.keys()] } },
+    select: { id: true, name: true },
+  });
+  const nameById = new Map(customers.map((c) => [c.id, c.name]));
+
+  // Nota tanpa jatuh tempo diurutkan paling akhir.
+  const dueTime = (d: Date | null) => (d ? d.getTime() : Number.MAX_SAFE_INTEGER);
+
+  const accounts = [...byCustomer.entries()].map(([customerId, list]): ReceivableAccount => {
+    const open = list
+      .filter((i) => i.outstanding > 0)
+      .sort((a, b) => dueTime(a.dueDate) - dueTime(b.dueDate) || a.createdAt.getTime() - b.createdAt.getTime());
+    const outstanding = open.reduce((s, i) => s + i.outstanding, 0);
+    const oldest = open[0] ?? null;
+    const oldestDue = oldest?.dueDate ?? null;
+    const dueInDays = oldestDue ? Math.round((oldestDue.getTime() - today.getTime()) / DAY_MS) : null;
+
+    let dueState: DueState;
+    if (!oldest) dueState = "LUNAS";
+    else if (dueInDays === null) dueState = "NO_DUE_DATE";
+    else if (dueInDays < 0) dueState = "OVERDUE";
+    else if (dueInDays <= 14) dueState = "DUE_SOON";
+    else dueState = "LATER";
+
+    return {
+      customerId,
+      customerName: nameById.get(customerId) ?? "",
+      outstanding,
+      overdue: open.filter((i) => i.dueDate && i.dueDate < today).reduce((s, i) => s + i.outstanding, 0),
+      openInvoices: open.map((i) => ({
+        id: i.id,
+        number: i.number,
+        dueDate: i.dueDate ? i.dueDate.toISOString().slice(0, 10) : null,
+        outstanding: i.outstanding,
+        overdue: Boolean(i.dueDate && i.dueDate < today),
+      })),
+      oldestInvoiceNumber: oldest?.number ?? null,
+      oldestDueDate: oldestDue ? oldestDue.toISOString().slice(0, 10) : null,
+      dueState,
+      dueInDays,
+    };
+  });
+
+  return accounts.sort(
+    (a, b) => (a.oldestDueDate ?? "9999").localeCompare(b.oldestDueDate ?? "9999") || b.outstanding - a.outstanding,
+  );
+}
+
 export async function customerReceivableDetail(customerId: string) {
   const customer = await db.customer.findUnique({ where: { id: customerId }, select: { id: true, name: true, type: true, phone: true } });
   if (!customer) throw new AppError(404, "NOT_FOUND", "Pelanggan tidak ditemukan");

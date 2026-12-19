@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { apiGet, apiPost, apiPut, formatIdr, newIdempotencyKey } from "@/lib/api-client";
-import { btnPrimary, inputCls, Notice, ShelfCode, tableCls, tableWrapCls, tdCls, thCls } from "@/components/ui";
+import { btnPrimary, btnSecondary, Empty, inputCls, Notice, ShelfCode, tableCls, tableWrapCls, tdCls, thCls } from "@/components/ui";
 
 export type OpnameRow = { id: string; name: string; rack: string; systemQty: number; unitCost: number };
 
@@ -58,11 +58,14 @@ export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
     [rows, counts],
   );
   const netValue = diffs.reduce((s, d) => s + d.value, 0);
+  const countedCount = Object.values(counts).filter((v) => v !== "").length;
+  const missingReasonCount = diffs.filter((d) => !reasons[d.id]?.trim()).length;
+  // Sesi dimulai dengan memilih rak: hanya part di rak terpilih yang ditampilkan.
   // Filter rak hanya di sisi klien: hitungan yang sudah diketik tetap ada saat pindah rak.
-  // Pilihan ganda: beberapa rak sekaligus membentuk satu sesi (mis. rak M, R, F). Kosong = semua rak.
+  // Pilihan ganda: beberapa rak sekaligus membentuk satu sesi (mis. rak M, R, F).
   const [selectedRacks, setSelectedRacks] = useState<string[]>([]);
   const rackLetters = useMemo(() => [...new Set(rows.map((r) => r.rack.charAt(0)))].sort(), [rows]);
-  const visibleRows = selectedRacks.length ? rows.filter((r) => selectedRacks.includes(r.rack.charAt(0))) : rows;
+  const visibleRows = rows.filter((r) => selectedRacks.includes(r.rack.charAt(0)));
   function toggleRack(letter: string) {
     setSelectedRacks((current) => (current.includes(letter) ? current.filter((l) => l !== letter) : [...current, letter]));
   }
@@ -98,24 +101,30 @@ export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
 
   return (
     <div className="space-y-4">
-      <div role="group" aria-label="Filter rak" className="flex flex-wrap gap-2">
-        {[{ key: "", label: "Semua rak" }, ...rackLetters.map((l) => ({ key: l, label: `Rak ${l}` }))].map((chip) => {
-          const active = chip.key === "" ? selectedRacks.length === 0 : selectedRacks.includes(chip.key);
-          return (
-            <button
-              key={chip.key || "all"}
-              type="button"
-              aria-pressed={active}
-              onClick={() => (chip.key === "" ? setSelectedRacks([]) : toggleRack(chip.key))}
-              className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold ${
-                active ? "border-accent bg-accent-soft text-accent" : "border-control text-fg-2 hover:border-accent hover:text-fg"
-              }`}
-            >
-              {chip.label}
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="mr-2 text-sm font-semibold text-fg-2">Pilih rak sesi</span>
+        <div role="group" aria-label="Filter rak" className="flex flex-wrap gap-2">
+          {rackLetters.map((letter) => {
+            const active = selectedRacks.includes(letter);
+            return (
+              <button
+                key={letter}
+                type="button"
+                aria-pressed={active}
+                onClick={() => toggleRack(letter)}
+                className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold ${
+                  active ? "border-accent bg-accent-soft text-accent" : "border-control text-fg-2 hover:border-accent hover:text-fg"
+                }`}
+              >
+                Rak {letter}
+              </button>
+            );
+          })}
+        </div>
       </div>
+      {selectedRacks.length === 0 ? (
+        <Empty text="Pilih satu atau lebih rak untuk mulai menghitung. Hanya part di rak terpilih yang ditampilkan." />
+      ) : (
       <div className={tableWrapCls}>
         <table className={tableCls}>
           <thead>
@@ -153,17 +162,21 @@ export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
                   <td className={`${tdCls} text-right tabular-nums ${diff < 0 ? "text-danger" : diff > 0 ? "text-ok" : "text-muted"}`}>
                     {diff > 0 ? "+" : ""}{diff}
                   </td>
-                  <td className={`${tdCls} text-right tabular-nums text-muted`}>{diff !== 0 ? formatIdr(diff * r.unitCost) : "–"}</td>
+                  <td className={`${tdCls} whitespace-nowrap text-right tabular-nums text-muted`}>{diff !== 0 ? formatIdr(diff * r.unitCost) : "–"}</td>
                   <td className={tdCls}>
                     {diff !== 0 ? (
                       <input
                         aria-label={`Alasan ${r.name}`}
                         value={reasons[r.id] ?? ""}
                         onChange={(e) => setReasons((p) => ({ ...p, [r.id]: e.target.value }))}
-                        placeholder="Contoh: rusak, salah catat"
+                        placeholder="Wajib diisi"
                         maxLength={200}
-                        className={inputCls}
+                        aria-invalid={!reasons[r.id]?.trim() ? true : undefined}
+                        className={`${inputCls} ${!reasons[r.id]?.trim() ? "border-danger" : ""}`}
                       />
+                    ) : null}
+                    {diff !== 0 && !reasons[r.id]?.trim() ? (
+                      <p className="mt-1 text-xs text-danger">Isi alasan selisih, misalnya rusak, hilang, atau salah catat.</p>
                     ) : null}
                     {err ? <p className="mt-1 text-xs text-danger">{err[0]}</p> : null}
                   </td>
@@ -173,33 +186,38 @@ export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
           </tbody>
         </table>
       </div>
+      )}
 
-      <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
-        <div>
-          <label htmlFor="opname-note" className="mb-1 block text-xs font-medium uppercase tracking-wide text-muted">Catatan (opsional)</label>
-          <input id="opname-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} className={inputCls} />
-        </div>
-        <div className="text-right">
-          <p className="text-xs uppercase tracking-wide text-muted">Selisih bersih ({diffs.length} barang)</p>
-          <p className={`text-xl font-semibold tabular-nums ${netValue < 0 ? "text-danger" : netValue > 0 ? "text-ok" : "text-fg"}`}>{formatIdr(netValue)}</p>
-        </div>
+      <div>
+        <label htmlFor="opname-note" className="mb-1.5 block text-meta font-semibold text-fg-2">Catatan (opsional)</label>
+        <input id="opname-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} className={inputCls} />
       </div>
 
       {error ? <Notice tone="error">{error}</Notice> : null}
       {ok ? <Notice tone="ok">{ok}</Notice> : null}
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" disabled={pending || Object.values(counts).every((v) => v === "")} onClick={submit} className={btnPrimary}>
-          {pending ? "Menyimpan…" : "Simpan stok opname"}
-        </button>
-        <button
-          type="button"
-          disabled={pending || Object.values(counts).every((v) => v === "")}
-          onClick={() => void saveDraftNow()}
-          className="inline-flex min-h-11 items-center rounded-control border border-control px-5 text-sm font-semibold text-fg-2 hover:border-accent hover:text-fg disabled:opacity-40"
-        >
-          Simpan sementara
-        </button>
-        {draftNote ? <p role="status" className="text-xs text-muted">{draftNote}</p> : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
+        <p className="text-sm text-muted tabular-nums">
+          {countedCount} part dicek · {diffs.length} selisih · total{" "}
+          <span className={netValue < 0 ? "font-semibold text-danger" : netValue > 0 ? "font-semibold text-ok" : "font-semibold text-fg"}>
+            {formatIdr(netValue)}
+          </span>
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          {draftNote ? <p role="status" className="text-xs text-muted">{draftNote}</p> : null}
+          {missingReasonCount > 0 ? <p className="text-xs text-danger">Isi alasan selisih dulu</p> : null}
+          <button
+            type="button"
+            disabled={pending || countedCount === 0}
+            onClick={() => void saveDraftNow()}
+            className={btnSecondary}
+          >
+            Simpan sementara
+          </button>
+          <button type="button" disabled={pending || countedCount === 0 || missingReasonCount > 0} onClick={submit} className={btnPrimary}>
+            {pending ? "Menyimpan…" : "Simpan opname"}
+          </button>
+        </div>
       </div>
     </div>
   );
