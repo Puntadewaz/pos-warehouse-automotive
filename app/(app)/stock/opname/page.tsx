@@ -16,10 +16,10 @@ export default async function OpnamePage() {
   return (
     <>
       <PageHeader title="Stok opname" description="Isi hitungan fisik per rak. Selisih dinilai dalam rupiah dan wajib diberi alasan." />
-      <OpnameForm rows={rows} />
-      <div className="mt-10">
+      <div className="mb-6">
         <StockAlertPanel />
       </div>
+      <OpnameForm rows={rows} />
       <section>
         <h2 className="mb-3 text-sm font-semibold">Selisih terakhir</h2>
         {adjustments.length === 0 ? (

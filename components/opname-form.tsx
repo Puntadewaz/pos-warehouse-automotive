@@ -33,6 +33,14 @@ export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
     [rows, counts],
   );
   const netValue = diffs.reduce((s, d) => s + d.value, 0);
+  // Filter rak hanya di sisi klien: hitungan yang sudah diketik tetap ada saat pindah rak.
+  // Pilihan ganda: beberapa rak sekaligus membentuk satu sesi (mis. rak M, R, F). Kosong = semua rak.
+  const [selectedRacks, setSelectedRacks] = useState<string[]>([]);
+  const rackLetters = useMemo(() => [...new Set(rows.map((r) => r.rack.charAt(0)))].sort(), [rows]);
+  const visibleRows = selectedRacks.length ? rows.filter((r) => selectedRacks.includes(r.rack.charAt(0))) : rows;
+  function toggleRack(letter: string) {
+    setSelectedRacks((current) => (current.includes(letter) ? current.filter((l) => l !== letter) : [...current, letter]));
+  }
 
   async function submit() {
     setPending(true);
@@ -63,6 +71,24 @@ export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
 
   return (
     <div className="space-y-4">
+      <div role="group" aria-label="Filter rak" className="flex flex-wrap gap-2">
+        {[{ key: "", label: "Semua rak" }, ...rackLetters.map((l) => ({ key: l, label: `Rak ${l}` }))].map((chip) => {
+          const active = chip.key === "" ? selectedRacks.length === 0 : selectedRacks.includes(chip.key);
+          return (
+            <button
+              key={chip.key || "all"}
+              type="button"
+              aria-pressed={active}
+              onClick={() => (chip.key === "" ? setSelectedRacks([]) : toggleRack(chip.key))}
+              className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold ${
+                active ? "border-accent bg-accent-soft text-accent" : "border-control text-fg-2 hover:border-accent hover:text-fg"
+              }`}
+            >
+              {chip.label}
+            </button>
+          );
+        })}
+      </div>
       <div className={tableWrapCls}>
         <table className={tableCls}>
           <thead>
@@ -71,11 +97,13 @@ export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
               <th className={thCls}>Part</th>
               <th className={`${thCls} text-right`}>Stok sistem</th>
               <th className={`${thCls} text-right`}>Hitung fisik</th>
+              <th className={`${thCls} text-right`}>Selisih</th>
+              <th className={`${thCls} text-right`}>Nilai</th>
               <th className={thCls}>Alasan selisih</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => {
+            {visibleRows.map((r) => {
               const raw = counts[r.id];
               const diff = raw === undefined || raw === "" ? 0 : Number(raw) - r.systemQty;
               const err = fieldErrors[r.id];
@@ -94,8 +122,11 @@ export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
                       aria-invalid={err ? true : undefined}
                       className={`${inputCls} ml-auto w-28 text-right tabular-nums`}
                     />
-                    {diff !== 0 ? <span className={`ml-2 text-xs tabular-nums ${diff < 0 ? "text-danger" : "text-ok"}`}>{diff > 0 ? "+" : ""}{diff}</span> : null}
                   </td>
+                  <td className={`${tdCls} text-right tabular-nums ${diff < 0 ? "text-danger" : diff > 0 ? "text-ok" : "text-muted"}`}>
+                    {diff > 0 ? "+" : ""}{diff}
+                  </td>
+                  <td className={`${tdCls} text-right tabular-nums text-muted`}>{diff !== 0 ? formatIdr(diff * r.unitCost) : "–"}</td>
                   <td className={tdCls}>
                     {diff !== 0 ? (
                       <input
