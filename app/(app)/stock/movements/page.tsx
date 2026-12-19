@@ -13,10 +13,6 @@ export default async function MovementsPage() {
   return (
     <>
       <PageHeader title="Riwayat stok" description="Setiap perubahan stok tercatat beserta alasannya. Stok saat ini dihitung dari riwayat ini." />
-      <Card className="mb-6">
-        <h2 className="mb-3 text-sm font-semibold">Catat barang masuk</h2>
-        <StockInForm parts={parts} />
-      </Card>
       {movements.length === 0 ? (
         <Empty text="Belum ada riwayat stok." />
       ) : (
@@ -45,6 +41,10 @@ export default async function MovementsPage() {
           </table>
         </div>
       )}
+      <Card className="mt-6">
+        <h2 className="mb-3 text-sm font-semibold">Catat barang masuk</h2>
+        <StockInForm parts={parts} />
+      </Card>
     </>
   );
 }

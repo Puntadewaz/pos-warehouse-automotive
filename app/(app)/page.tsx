@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatRupiah } from "@/lib/money";
 import { formatDateIdShort, todayWibDate } from "@/lib/time";
-import { getDashboard, reorderQty } from "@/services/dashboard";
+import { DAILY_SALES_TARGET, getDashboard, reorderQty } from "@/services/dashboard";
 import { listRecentSales } from "@/services/sales";
 import { Card, CardHeader, Empty, Kpi, PageHeader, ShelfCode, StatusText, TYPE_LABEL, btnPrimary, tableCls, tableWrapCls, tdCls, thCls } from "@/components/ui";
 import { ReorderSuggestions } from "@/components/reorder-suggestions";
@@ -21,9 +21,9 @@ function saleStatus(sale: { paymentTerm: string; dueDate: Date | null; total: nu
 
 export default async function DashboardPage() {
   const [data, recentSales] = await Promise.all([getDashboard(), listRecentSales(5)]);
-  const { totalOutstanding, totalOverdue } = data.receivables;
-  // Bar hanya untuk rasio nyata dari data. Target penjualan harian belum ada di data, jadi kartu itu tanpa bar.
-  const overdueShare = totalOutstanding > 0 ? (totalOverdue / totalOutstanding) * 100 : 0;
+  const { totalOutstanding } = data.receivables;
+  const { totalDueSoon, customersDueSoon } = data.dueSoon;
+  const salesShare = Math.min((data.salesToday.total / DAILY_SALES_TARGET) * 100, 100);
   const reorderItems = data.lowStock.map((p) => ({
     id: p.id,
     name: p.name,
@@ -48,7 +48,12 @@ export default async function DashboardPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Penjualan hari ini" value={formatRupiah(data.salesToday.total)} hint={`${data.salesToday.count} nota`} />
+        <Kpi
+          label="Penjualan hari ini"
+          value={formatRupiah(data.salesToday.total)}
+          hint={`${Math.round(salesShare)}% dari target ${formatRupiah(DAILY_SALES_TARGET)}`}
+          progress={salesShare}
+        />
         {/* Sengaja tanpa bar: jumlah part di bawah minimum bukan progres, bar akan menyesatkan. */}
         <Kpi
           label="Stok hampir habis"
@@ -58,11 +63,10 @@ export default async function DashboardPage() {
         />
         <Kpi label="Total piutang" value={formatRupiah(totalOutstanding)} hint={`${data.receivables.openInvoices} nota tempo terbuka`} />
         <Kpi
-          label="Lewat jatuh tempo"
-          value={formatRupiah(totalOverdue)}
-          hint={`${Math.round(overdueShare)}% dari total piutang`}
-          tone={totalOverdue > 0 ? "danger" : "default"}
-          progress={overdueShare}
+          label="Jatuh tempo dalam 14 hari"
+          value={formatRupiah(totalDueSoon)}
+          hint={customersDueSoon > 0 ? `${customersDueSoon} bengkel perlu ditagih` : "Tidak ada yang jatuh tempo"}
+          tone={customersDueSoon > 0 ? "warn" : "default"}
         />
       </div>
 

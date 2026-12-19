@@ -49,7 +49,7 @@ Keempat contoh ini sudah dicek memberi hasil teratas yang benar di data seed. To
 
 - **Tagihan contoh belum lewat jatuh tempo.** Nota bengkel di seed jatuh tempo 2 Jan 2027, jadi draf WA memakai kalimat "jatuh tempo", bukan "lewat jatuh tempo". Kalimat "lewat jatuh tempo" muncul setelah tanggal jatuh tempo lewat.
 - **Selisih opname contoh hanya satu** (Timing belt, −1, rak M-01-3). Jadi "Peringatan selisih stok" menampilkan satu temuan.
-- **`npm test` menambah data uji ke database yang sama** (pelanggan "Test WORKSHOP …", part "Uji …", dan selisih opname). Data itu ikut tampil di Piutang dan panel AI. Sebelum demo, jalankan `npm run db:seed -- --reset`.
+- **`npm test` memakai database terpisah** (`pos_warehouse_test`, atau `TEST_DATABASE_URL` bila diisi). Script `scripts/test.mjs` membuat DB itu bila belum ada, menjalankan migrasi, mengisi ulang data contoh di DB test, lalu menjalankan test. DB demo tidak disentuh. Script menolak jalan bila DB test sama dengan DB demo.
 
 ## Fitur
 

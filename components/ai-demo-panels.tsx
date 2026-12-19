@@ -3,7 +3,8 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { apiGet } from "@/lib/api-client";
 import { formatRupiah } from "@/lib/money";
-import { btnGhost, btnPrimary, Card, DemoTag, Empty, Notice } from "@/components/ui";
+import { btnAi, btnGhost, btnSecondary, Card, DemoTag, Empty, Notice } from "@/components/ui";
+import { CheckIcon, CopyIcon } from "@/components/icons";
 import type { DunningDraft, StockAlert } from "@/services/paket-pintar";
 
 // Panel contoh fitur AI. Semua hasilnya dari data seed dan diberi label "contoh tampilan".
@@ -43,7 +44,7 @@ function DemoPanel<T>({ title, description, url, actionLabel, isEmpty, emptyText
       <p className="mt-1 text-xs text-muted">{description}</p>
       <div className="mt-4" aria-busy={state.status === "loading"}>
         {state.status === "idle" ? (
-          <button type="button" onClick={() => void load()} className={btnPrimary}>
+          <button type="button" onClick={() => void load()} className={btnAi}>
             {actionLabel}
           </button>
         ) : null}
@@ -75,30 +76,102 @@ function DemoPanel<T>({ title, description, url, actionLabel, isEmpty, emptyText
   );
 }
 
+/**
+ * Panel draf tagihan WA (mockup 05-piutang.png). Pemicu berupa teks amber tanpa kotak.
+ * Hasil tampil satu draf per kali; "Draf berikutnya" berpindah antar bengkel. Tidak ada pengiriman.
+ */
 export function DunningPanel() {
+  const [state, setState] = useState<LoadState<{ drafts: DunningDraft[] }>>({ status: "idle" });
+  const [index, setIndex] = useState(0);
+  const [copied, setCopied] = useState(false);
+
+  const load = useCallback(async () => {
+    setState({ status: "loading" });
+    setCopied(false);
+    const response = await apiGet<{ drafts: DunningDraft[] }>("/api/ai/demo/dunning-drafts");
+    setIndex(0);
+    setState(response.ok ? { status: "ready", data: response.data } : { status: "error", message: response.message });
+  }, []);
+
+  if (state.status === "idle") {
+    return (
+      <button type="button" onClick={() => void load()} className={btnAi}>
+        Buat draf tagihan WA (AI)
+      </button>
+    );
+  }
+
+  if (state.status === "loading") {
+    return (
+      <div className="space-y-2 motion-safe:animate-pulse" role="status" aria-live="polite" aria-busy="true">
+        <span className="sr-only">Menyiapkan contoh…</span>
+        <div className="h-4 w-3/5 rounded bg-sunken" />
+        <div className="h-24 w-full rounded bg-sunken" />
+      </div>
+    );
+  }
+
+  if (state.status === "error") {
+    return (
+      <div className="space-y-3">
+        <Notice tone="error">{state.message}</Notice>
+        <button type="button" onClick={() => void load()} className={btnGhost}>Coba lagi</button>
+      </div>
+    );
+  }
+
+  const { drafts } = state.data;
+  if (drafts.length === 0) {
+    return (
+      <div className="space-y-3">
+        <Empty text="Tidak ada bengkel dengan sisa tagihan." />
+        <button type="button" onClick={() => void load()} className="text-xs text-accent underline">Muat ulang</button>
+      </div>
+    );
+  }
+
+  const draft = drafts[index % drafts.length];
+
+  async function copyDraft() {
+    try {
+      await navigator.clipboard.writeText(draft.message);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+
   return (
-    <DemoPanel<{ drafts: DunningDraft[] }>
-      title="Buat pesan tagihan (AI)"
-      description="Draf pesan WA per bengkel yang masih punya sisa tagihan. Hanya ditampilkan, belum dikirim."
-      url="/api/ai/demo/dunning-drafts"
-      actionLabel="Buat pesan tagihan (AI)"
-      emptyText="Tidak ada bengkel dengan sisa tagihan."
-      isEmpty={(data) => data.drafts.length === 0}
-      render={(data) => (
-        <ul className="space-y-4">
-          {data.drafts.map((draft) => (
-            <li key={draft.customerId} className="rounded-control bg-raised p-4">
-              <p className="text-sm font-medium">{draft.customerName}</p>
-              <p className="mt-0.5 text-xs text-muted">
-                Sisa {formatRupiah(draft.totalOutstanding)}
-                {draft.overdueTotal > 0 ? ` · lewat jatuh tempo ${formatRupiah(draft.overdueTotal)}` : ""}
-              </p>
-              <div className="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted">{draft.message}</div>
-            </li>
-          ))}
-        </ul>
-      )}
-    />
+    <Card>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">Draf pesan tagihan WA</h2>
+        <DemoTag />
+      </div>
+      <p className="mt-1 text-xs text-muted">
+        Untuk {draft.customerName} · sisa {formatRupiah(draft.totalOutstanding)}
+        {draft.overdueTotal > 0 ? ` · lewat jatuh tempo ${formatRupiah(draft.overdueTotal)}` : " · belum lewat jatuh tempo"}
+      </p>
+      <div className="mt-4 whitespace-pre-line rounded-control bg-raised p-4 text-sm leading-relaxed text-fg-2">{draft.message}</div>
+      <button type="button" onClick={() => void copyDraft()} className={`${btnSecondary} mt-4 w-full`}>
+        {copied ? <CheckIcon className="size-4" /> : <CopyIcon className="size-4" />}
+        {copied ? "Tersalin" : "Salin draf"}
+      </button>
+      <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted">
+        <span>Draf {(index % drafts.length) + 1} dari {drafts.length} · dibuat dari data contoh, periksa sebelum dikirim</span>
+        {drafts.length > 1 ? (
+          <button
+            type="button"
+            onClick={() => {
+              setIndex((value) => value + 1);
+              setCopied(false);
+            }}
+            className={`${btnAi} shrink-0 min-h-11`}
+          >
+            Draf berikutnya
+          </button>
+        ) : null}
+      </div>
+    </Card>
   );
 }
 

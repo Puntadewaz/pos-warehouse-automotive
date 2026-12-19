@@ -9,7 +9,7 @@
     "lint": "eslint",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "node --env-file-if-exists=.env --import tsx scripts/seed.ts",
-    "test": "node --env-file-if-exists=.env --import tsx --test tests/*.test.ts",
+    "test": "node --env-file-if-exists=.env scripts/test.mjs",
     "typecheck": "tsc --noEmit",
     "postinstall": "prisma generate"
   },

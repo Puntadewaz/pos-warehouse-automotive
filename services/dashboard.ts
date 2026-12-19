@@ -1,7 +1,13 @@
 import { db } from "@/lib/db";
 import { startOfTodayWib } from "@/lib/time";
 import { getDefaultWarehouseId, stockByPart } from "@/services/stock";
-import { receivableTotals } from "@/services/receivables";
+import { dueSoonTotals, receivableTotals } from "@/services/receivables";
+
+/**
+ * Target penjualan harian untuk bar KPI. Nilai dari mockup `design/redesign/02-dashboard.png` (placeholder demo),
+ * belum ada sumber target di data. Ganti bila founder sudah punya angka resmi.
+ */
+export const DAILY_SALES_TARGET = 12_500_000;
 
 export type LowStockPart = { id: string; name: string; rack: string; stock: number; minStock: number };
 
@@ -22,7 +28,7 @@ export async function listLowStock(): Promise<LowStockPart[]> {
 }
 
 export async function getDashboard() {
-  const [salesAgg, lowStockAll, receivables] = await Promise.all([
+  const [salesAgg, lowStockAll, receivables, dueSoon] = await Promise.all([
     db.invoice.aggregate({
       where: { createdAt: { gte: startOfTodayWib() } },
       _sum: { total: true },
@@ -30,6 +36,7 @@ export async function getDashboard() {
     }),
     listLowStock(),
     receivableTotals(),
+    dueSoonTotals(14),
   ]);
 
   return {
@@ -37,5 +44,6 @@ export async function getDashboard() {
     lowStockCount: lowStockAll.length,
     lowStock: lowStockAll.slice(0, 10),
     receivables,
+    dueSoon,
   };
 }

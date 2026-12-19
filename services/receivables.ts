@@ -1,7 +1,7 @@
 import { Prisma, type PaymentMethod } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/api";
-import { todayWibDate } from "@/lib/time";
+import { addDays, todayWibDate } from "@/lib/time";
 
 export type ReceivableRow = {
   customerId: string;
@@ -69,6 +69,19 @@ export async function receivableTotals() {
     totalOutstanding: invoices.reduce((s, i) => s + i.outstanding, 0),
     totalOverdue: invoices.filter((i) => i.dueDate && i.dueDate < today).reduce((s, i) => s + i.outstanding, 0),
     openInvoices: invoices.length,
+  };
+}
+
+/** Sisa tagihan yang jatuh tempo dari hari ini sampai `days` hari ke depan (hanya baca, tidak mengubah saldo). */
+export async function dueSoonTotals(days = 14) {
+  const today = todayWibDate();
+  const until = addDays(today, days);
+  const invoices = (await outstandingByInvoice()).filter(
+    (i) => i.outstanding > 0 && i.dueDate !== null && i.dueDate >= today && i.dueDate <= until,
+  );
+  return {
+    totalDueSoon: invoices.reduce((s, i) => s + i.outstanding, 0),
+    customersDueSoon: new Set(invoices.map((i) => i.customerId)).size,
   };
 }
 
