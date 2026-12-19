@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { listRecentSales } from "@/services/sales";
 import { formatRupiah } from "@/lib/money";
-import { Empty, PageHeader, TYPE_LABEL, btnPrimary, tableCls, tableWrapCls, tdCls, thCls } from "@/components/ui";
+import { Empty, PageHeader, StatusText, TYPE_LABEL, btnPrimary, tableCls, tableWrapCls, tdCls, thCls } from "@/components/ui";
+import { SaleCancelButton } from "@/components/sale-cancel-button";
 
 export default async function SalesPage() {
   const sales = await listRecentSales(30);
@@ -26,6 +27,7 @@ export default async function SalesPage() {
                 <th className={thCls}>Jatuh tempo</th>
                 <th className={`${thCls} text-right`}>Total</th>
                 <th className={`${thCls} text-right`}>Dibayar</th>
+                <th className={thCls}>Status</th>
               </tr>
             </thead>
             <tbody>
@@ -40,6 +42,13 @@ export default async function SalesPage() {
                     <td className={`${tdCls} text-xs`}>{s.dueDate ? s.dueDate.toISOString().slice(0, 10) : "–"}</td>
                     <td className={`${tdCls} text-right tabular-nums`}>{formatRupiah(s.total)}</td>
                     <td className={`${tdCls} text-right tabular-nums ${paid < s.total ? "text-warn" : ""}`}>{formatRupiah(paid)}</td>
+                    <td className={tdCls}>
+                      {s.cancelledAt ? (
+                        <StatusText tone="danger">Dibatalkan</StatusText>
+                      ) : (
+                        <SaleCancelButton saleId={s.id} number={s.number} />
+                      )}
+                    </td>
                   </tr>
                 );
               })}

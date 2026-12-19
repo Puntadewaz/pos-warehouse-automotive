@@ -288,6 +288,18 @@ export function SaleForm({ customers }: { customers: Customer[] }) {
         <button type="button" disabled={pending || lines.length === 0} onClick={() => void saveDraftNow()} className={`${btnSecondary} w-full`}>
           Simpan sebagai draf
         </button>
+        <button
+          type="button"
+          disabled={pending || lines.length === 0}
+          onClick={() => {
+            setLines([]);
+            setRestored(false);
+            setDraftNote(null);
+          }}
+          className="min-h-11 text-sm font-semibold text-fg-2 hover:text-fg disabled:opacity-40"
+        >
+          Batalkan nota
+        </button>
         {draftNote ? <p role="status" className="text-xs text-muted">{draftNote}</p> : null}
         {restored ? <p className="text-xs text-warn">Draf dipulihkan. Stok dan harga bisa sudah berubah, periksa sebelum menyimpan.</p> : null}
         {done ? (

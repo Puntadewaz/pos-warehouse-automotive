@@ -15,7 +15,8 @@ export type ReceivableRow = {
 /** Sisa tagihan per nota tempo = total - jumlah pembayaran. */
 export async function outstandingByInvoice(invoiceIds?: string[]) {
   const invoices = await db.invoice.findMany({
-    where: { paymentTerm: "CREDIT", ...(invoiceIds ? { id: { in: invoiceIds } } : {}) },
+    // Nota yang dibatalkan tidak punya piutang.
+    where: { paymentTerm: "CREDIT", cancelledAt: null, ...(invoiceIds ? { id: { in: invoiceIds } } : {}) },
     select: { id: true, total: true, dueDate: true, customerId: true, number: true, createdAt: true },
   });
   const paid = await db.payment.groupBy({

@@ -49,6 +49,7 @@ model User {
   sessions     Session[]
   drafts       Draft[]
   stockMovements StockMovement[]
+  cancelledInvoices Invoice[]
 }
 
 model Session {
@@ -135,6 +136,9 @@ model Invoice {
   dueDate        DateTime?    @db.Date
   total          Int
   createdAt      DateTime     @default(now())
+  cancelledAt    DateTime?
+  cancelledById  String?
+  cancelledBy    User?         @relation(fields: [cancelledById], references: [id], onDelete: SetNull)
   lines          InvoiceLine[]
   payments       Payment[]
 

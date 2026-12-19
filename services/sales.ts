@@ -168,3 +168,47 @@ export async function listRecentSales(limit = 30) {
     include: { customer: { select: { name: true } }, payments: { select: { amount: true } } },
   });
 }
+
+/**
+ * Membatalkan nota yang sudah disimpan dan mengembalikan stok lewat movement IN yang terhubung ke nota.
+ * Aturan: nota tempo yang sudah punya pembayaran tidak bisa dibatalkan. Nota tunai bisa dibatalkan.
+ * Pembayaran lama tidak dihapus, supaya jejak audit tetap ada. Nota dibatalkan tidak punya piutang.
+ */
+export async function cancelSale(input: { invoiceId: string; actorId: string }) {
+  const warehouseId = await getDefaultWarehouseId();
+  return db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "Invoice" WHERE id = ${input.invoiceId} FOR UPDATE`;
+    const invoice = await tx.invoice.findUnique({
+      where: { id: input.invoiceId },
+      include: { payments: { select: { id: true } } },
+    });
+    if (!invoice) throw new AppError(404, "NOT_FOUND", "Nota tidak ditemukan");
+    if (invoice.cancelledAt) throw new AppError(409, "INVALID_STATE", "Nota sudah dibatalkan");
+    if (invoice.paymentTerm === "CREDIT" && invoice.payments.length > 0) {
+      throw new AppError(409, "INVALID_STATE", "Nota tempo yang sudah ada pembayaran tidak bisa dibatalkan");
+    }
+
+    const sold = await tx.stockMovement.findMany({
+      where: { invoiceId: invoice.id, type: "SALE" },
+      select: { partId: true, qty: true, unitCost: true },
+    });
+    await lockParts(tx, sold.map((m) => m.partId));
+    await tx.stockMovement.createMany({
+      data: sold.map((m) => ({
+        warehouseId,
+        partId: m.partId,
+        type: "IN" as const,
+        qty: -m.qty,
+        unitCost: m.unitCost,
+        reason: `Pembatalan nota ${invoice.number}`,
+        invoiceId: invoice.id,
+        createdById: input.actorId,
+      })),
+    });
+    await tx.invoice.update({
+      where: { id: invoice.id },
+      data: { cancelledAt: new Date(), cancelledById: input.actorId },
+    });
+    return { number: invoice.number, restoredLines: sold.length };
+  });
+}

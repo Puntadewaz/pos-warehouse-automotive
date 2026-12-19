@@ -10,7 +10,8 @@ import { PlusIcon } from "@/components/icons";
 type SaleStatus = { tone: "ok" | "info" | "warn" | "danger"; label: string };
 
 /** Status nota untuk tampilan. Hanya membaca data; tidak mengubah aturan pembayaran. */
-function saleStatus(sale: { paymentTerm: string; dueDate: Date | null; total: number }, paid: number): SaleStatus {
+function saleStatus(sale: { paymentTerm: string; dueDate: Date | null; total: number; cancelledAt: Date | null }, paid: number): SaleStatus {
+  if (sale.cancelledAt) return { tone: "danger", label: "Dibatalkan" };
   if (paid >= sale.total) return { tone: "ok", label: "Lunas" };
   if (sale.paymentTerm === "CREDIT" && sale.dueDate) {
     if (sale.dueDate < todayWibDate()) return { tone: "danger", label: `Lewat jatuh tempo ${formatDateIdShort(sale.dueDate)}` };
