@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { apiPost, formatIdr } from "@/lib/api-client";
 import { DEMO_EXAMPLE_QUERIES } from "@/lib/ai-mode";
+import { SparkleIcon } from "@/components/icons";
 import { btnPrimary, Card, DemoTag, inputCls, Notice, tableCls, tdCls, thCls } from "@/components/ui";
 
 type AiResult = {
@@ -36,8 +37,9 @@ export function AiSearchDisclosure() {
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex min-h-11 items-center rounded-lg px-1 text-sm text-muted transition-colors hover:text-text"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 text-sm font-medium text-accent transition-colors hover:text-accent-strong hover:underline underline-offset-4"
       >
+        <SparkleIcon className="size-4 shrink-0" />
         {open ? "Tutup pencarian AI" : "Coba cari dengan AI"}
       </button>
       {open ? (

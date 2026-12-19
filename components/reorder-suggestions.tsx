@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { SparkleIcon } from "@/components/icons";
 import { DemoTag } from "@/components/ui";
 
 export type ReorderSuggestion = {
@@ -52,8 +53,9 @@ export function ReorderSuggestions({ items }: { items: ReorderSuggestion[] }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line px-3 text-xs font-medium text-text transition-colors hover:border-muted"
+        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-1 text-xs font-medium text-accent transition-colors hover:text-accent-strong hover:underline underline-offset-4"
       >
+        <SparkleIcon className="size-3.5 shrink-0" />
         Lihat saran pesan ulang (AI)
       </button>
 

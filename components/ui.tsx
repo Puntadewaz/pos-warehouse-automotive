@@ -7,6 +7,9 @@ export const btnPrimary =
   "inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-ink transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-50";
 export const btnGhost =
   "inline-flex min-h-11 items-center justify-center rounded-lg border border-line px-4 text-sm font-medium text-text transition-colors hover:border-muted disabled:opacity-50";
+/** Dasar item navigasi sidebar dan tombol Keluar. Warna state (default/hover/aktif) diatur pemakainya. */
+export const navItemCls =
+  "inline-flex min-h-11 items-center gap-3 whitespace-nowrap rounded-lg px-3 text-sm transition-colors disabled:opacity-50";
 export const inputCls =
   "min-h-11 w-full rounded-lg border border-line bg-ink px-3 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none";
 export const labelCls = "mb-1 block text-xs font-medium uppercase tracking-wide text-muted";

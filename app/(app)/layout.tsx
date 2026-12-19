@@ -1,16 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { LogoutButton } from "@/components/logout-button";
-
-const NAV = [
-  { href: "/", label: "Dashboard" },
-  { href: "/parts", label: "Cari Part" },
-  { href: "/sales", label: "Penjualan" },
-  { href: "/receivables", label: "Piutang" },
-  { href: "/stock/opname", label: "Stok Opname" },
-  { href: "/stock/movements", label: "Riwayat Stok" },
-];
+import { SidebarNav } from "@/components/sidebar-nav";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
@@ -24,17 +15,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Gudang</p>
             <p className="text-sm text-muted">{user.name}</p>
           </div>
-          <nav aria-label="Menu utama" className="flex gap-1 overflow-x-auto md:flex-col">
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="whitespace-nowrap rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-ink hover:text-text"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <SidebarNav />
           <div className="md:mt-auto">
             <LogoutButton />
           </div>
