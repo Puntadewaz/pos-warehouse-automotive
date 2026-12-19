@@ -1,12 +1,19 @@
 import Link from "next/link";
 import { formatRupiah } from "@/lib/money";
-import { getDashboard } from "@/services/dashboard";
+import { getDashboard, reorderQty } from "@/services/dashboard";
 import { Card, DemoTag, Empty, PageHeader, Stat } from "@/components/ui";
-import { ReorderTooltip } from "@/components/reorder-tooltip";
-import { reorderQty } from "@/services/dashboard";
+import { ReorderSuggestions } from "@/components/reorder-suggestions";
 
 export default async function DashboardPage() {
   const data = await getDashboard();
+  const reorderItems = data.lowStock.map((p) => ({
+    id: p.id,
+    name: p.name,
+    rack: p.rack,
+    stock: p.stock,
+    minStock: p.minStock,
+    qty: reorderQty(p.stock, p.minStock),
+  }));
   return (
     <>
       <PageHeader title="Dashboard" description="Kondisi toko hari ini" />
@@ -23,6 +30,7 @@ export default async function DashboardPage() {
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-semibold">Stok hampir habis</h2>
               <DemoTag />
+              {reorderItems.length > 0 ? <ReorderSuggestions items={reorderItems} /> : null}
             </div>
             <Link href="/stock/opname" className="text-xs text-accent underline">Opname</Link>
           </div>
@@ -33,10 +41,7 @@ export default async function DashboardPage() {
               {data.lowStock.map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                   <span>{p.name} <span className="font-mono text-xs text-muted">{p.rack}</span></span>
-                  <span className="flex items-center gap-3">
-                    <span className="tabular-nums text-warn">{p.stock} / min {p.minStock}</span>
-                    <ReorderTooltip qty={reorderQty(p.stock, p.minStock)} />
-                  </span>
+                  <span className="tabular-nums text-warn">{p.stock} / min {p.minStock}</span>
                 </li>
               ))}
             </ul>
