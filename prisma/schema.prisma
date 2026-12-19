@@ -1,0 +1,199 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PartCategory {
+  MESIN
+  REM
+  KAKI_KAKI
+  KELISTRIKAN
+  BODY
+  FILTER_OLI
+}
+
+enum CustomerType {
+  RETAIL
+  WORKSHOP
+  WHOLESALE
+}
+
+enum PaymentTerm {
+  CASH
+  CREDIT
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+}
+
+enum MovementType {
+  IN
+  SALE
+  ADJUSTMENT
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  failedLogins Int       @default(0)
+  lockedUntil  DateTime?
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id // SHA-256 of the cookie token; the raw token is never stored
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Warehouse {
+  id        String          @id @default(uuid())
+  code      String          @unique
+  name      String
+  movements StockMovement[]
+  opnames   StockOpname[]
+  invoices  Invoice[]
+}
+
+model Part {
+  id                String         @id @default(uuid())
+  name              String
+  category          PartCategory
+  oemNumber         String
+  aftermarketNumber String?
+  partNumberNorm    String // uppercase, no spaces/dashes; searched by part number
+  rack              String
+  costPrice         Int // harga modal tetap, rupiah (integer)
+  priceRetail       Int
+  priceWorkshop     Int
+  priceWholesale    Int
+  minStock          Int            @default(0)
+  fitments          PartFitment[]
+  movements         StockMovement[]
+  lines             InvoiceLine[]
+
+  @@index([partNumberNorm])
+  @@index([category])
+}
+
+model VehicleModel {
+  id       String        @id @default(uuid())
+  brand    String
+  model    String
+  yearFrom Int
+  yearTo   Int
+  fitments PartFitment[]
+
+  @@unique([brand, model])
+}
+
+model PartFitment {
+  partId         String
+  vehicleModelId String
+  yearFrom       Int
+  yearTo         Int
+  part           Part         @relation(fields: [partId], references: [id], onDelete: Cascade)
+  vehicleModel   VehicleModel @relation(fields: [vehicleModelId], references: [id], onDelete: Cascade)
+
+  @@id([partId, vehicleModelId])
+  @@index([vehicleModelId])
+}
+
+model Customer {
+  id       String       @id @default(uuid())
+  name     String
+  type     CustomerType
+  phone    String?
+  invoices Invoice[]
+}
+
+model Invoice {
+  id             String        @id @default(uuid())
+  number         String        @unique
+  idempotencyKey String?       @unique
+  warehouseId    String
+  warehouse      Warehouse     @relation(fields: [warehouseId], references: [id])
+  customerId     String
+  customer       Customer      @relation(fields: [customerId], references: [id])
+  customerType   CustomerType // snapshot saat nota dibuat; menentukan kolom harga
+  paymentTerm    PaymentTerm
+  dueDate        DateTime?    @db.Date
+  total          Int
+  createdAt      DateTime     @default(now())
+  lines          InvoiceLine[]
+  payments       Payment[]
+
+  @@index([customerId])
+  @@index([paymentTerm, dueDate])
+}
+
+model InvoiceLine {
+  id        String  @id @default(uuid())
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  partId    String
+  part      Part    @relation(fields: [partId], references: [id])
+  qty       Int
+  unitPrice Int
+  unitCost  Int
+  lineTotal Int
+
+  @@index([invoiceId])
+  @@index([partId])
+}
+
+model Payment {
+  id             String        @id @default(uuid())
+  idempotencyKey String?       @unique
+  invoiceId      String
+  invoice        Invoice       @relation(fields: [invoiceId], references: [id])
+  amount         Int
+  method         PaymentMethod
+  note           String?
+  paidAt         DateTime      @default(now())
+
+  @@index([invoiceId])
+}
+
+model StockOpname {
+  id             String          @id @default(uuid())
+  idempotencyKey String?         @unique
+  warehouseId    String
+  warehouse      Warehouse       @relation(fields: [warehouseId], references: [id])
+  note           String?
+  createdAt      DateTime        @default(now())
+  movements      StockMovement[]
+}
+
+model StockMovement {
+  id          String       @id @default(uuid())
+  warehouseId String
+  warehouse   Warehouse    @relation(fields: [warehouseId], references: [id])
+  partId      String
+  part        Part         @relation(fields: [partId], references: [id])
+  type        MovementType
+  idempotencyKey String?  @unique // barang masuk yang di-retry tidak tercatat dua kali
+  qty         Int // positif = masuk, negatif = keluar
+  unitCost    Int // HPP saat kejadian, untuk nilai selisih dalam rupiah
+  reason      String?
+  invoiceId   String?
+  opnameId    String?
+  opname      StockOpname? @relation(fields: [opnameId], references: [id])
+  createdAt   DateTime     @default(now())
+
+  @@index([warehouseId, partId])
+  @@index([createdAt])
+}

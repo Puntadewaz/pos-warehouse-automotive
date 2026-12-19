@@ -1,0 +1,136 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { apiPost, formatIdr, newIdempotencyKey } from "@/lib/api-client";
+import { btnPrimary, inputCls, Notice, tdCls, thCls, tableCls } from "@/components/ui";
+
+export type OpnameRow = { id: string; name: string; rack: string; systemQty: number; unitCost: number };
+
+/** Hitung fisik per rak. Selisih dinilai dalam rupiah dan wajib diberi alasan sebelum disimpan. */
+export function OpnameForm({ rows }: { rows: OpnameRow[] }) {
+  const router = useRouter();
+  const [idempotencyKey, setIdempotencyKey] = useState(() => newIdempotencyKey());
+  const [counts, setCounts] = useState<Record<string, string>>({});
+  const [reasons, setReasons] = useState<Record<string, string>>({});
+  const [note, setNote] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [ok, setOk] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+
+  const diffs = useMemo(
+    () =>
+      rows
+        .map((r) => {
+          const raw = counts[r.id];
+          if (raw === undefined || raw === "") return null;
+          const counted = Number(raw);
+          const diff = counted - r.systemQty;
+          return { ...r, counted, diff, value: diff * r.unitCost };
+        })
+        .filter((x): x is NonNullable<typeof x> => x !== null && x.diff !== 0),
+    [rows, counts],
+  );
+  const netValue = diffs.reduce((s, d) => s + d.value, 0);
+
+  async function submit() {
+    setPending(true);
+    setError(null);
+    setOk(null);
+    setFieldErrors({});
+    const lines = Object.entries(counts)
+      .filter(([, v]) => v !== "")
+      .map(([partId, v]) => ({ partId, countedQty: Number(v), reason: reasons[partId]?.trim() || null }));
+    const res = await apiPost<{ lines: { diffQty: number }[] }>("/api/stock/opname", {
+      idempotencyKey,
+      note: note.trim() || null,
+      lines,
+    });
+    setPending(false);
+    if (res.ok) {
+      setOk(`Opname tersimpan. ${res.data.lines.filter((l) => l.diffQty !== 0).length} barang berselisih.`);
+      setCounts({});
+      setReasons({});
+      setNote("");
+      setIdempotencyKey(newIdempotencyKey());
+      router.refresh();
+      return;
+    }
+    setError(res.message);
+    setFieldErrors(res.errors);
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="overflow-x-auto rounded-xl border border-line">
+        <table className={tableCls}>
+          <thead>
+            <tr>
+              <th className={thCls}>Rak</th>
+              <th className={thCls}>Part</th>
+              <th className={`${thCls} text-right`}>Stok sistem</th>
+              <th className={`${thCls} text-right`}>Hitung fisik</th>
+              <th className={thCls}>Alasan selisih</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => {
+              const raw = counts[r.id];
+              const diff = raw === undefined || raw === "" ? 0 : Number(raw) - r.systemQty;
+              const err = fieldErrors[r.id];
+              return (
+                <tr key={r.id}>
+                  <td className={`${tdCls} font-mono text-xs`}>{r.rack}</td>
+                  <td className={tdCls}>{r.name}</td>
+                  <td className={`${tdCls} text-right tabular-nums`}>{r.systemQty}</td>
+                  <td className={`${tdCls} text-right`}>
+                    <input
+                      aria-label={`Hitung fisik ${r.name}`}
+                      inputMode="numeric"
+                      value={raw ?? ""}
+                      placeholder={String(r.systemQty)}
+                      onChange={(e) => setCounts((p) => ({ ...p, [r.id]: e.target.value.replace(/[^0-9]/g, "") }))}
+                      className="min-h-9 w-24 rounded-md border border-line bg-ink px-2 text-right tabular-nums"
+                    />
+                    {diff !== 0 ? <span className={`ml-2 text-xs tabular-nums ${diff < 0 ? "text-danger" : "text-ok"}`}>{diff > 0 ? "+" : ""}{diff}</span> : null}
+                  </td>
+                  <td className={tdCls}>
+                    {diff !== 0 ? (
+                      <input
+                        aria-label={`Alasan ${r.name}`}
+                        value={reasons[r.id] ?? ""}
+                        onChange={(e) => setReasons((p) => ({ ...p, [r.id]: e.target.value }))}
+                        placeholder="Contoh: rusak, salah catat"
+                        maxLength={200}
+                        className={inputCls}
+                      />
+                    ) : null}
+                    {err ? <p className="mt-1 text-xs text-danger">{err[0]}</p> : null}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
+        <div>
+          <label htmlFor="opname-note" className="mb-1 block text-xs font-medium uppercase tracking-wide text-muted">Catatan (opsional)</label>
+          <input id="opname-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} className={inputCls} />
+        </div>
+        <div className="text-right">
+          <p className="text-xs uppercase tracking-wide text-muted">Selisih bersih ({diffs.length} barang)</p>
+          <p className={`text-xl font-semibold tabular-nums ${netValue < 0 ? "text-danger" : netValue > 0 ? "text-ok" : "text-text"}`}>{formatIdr(netValue)}</p>
+        </div>
+      </div>
+
+      {error ? <Notice tone="error">{error}</Notice> : null}
+      {ok ? <Notice tone="ok">{ok}</Notice> : null}
+      <button type="button" disabled={pending || Object.values(counts).every((v) => v === "")} onClick={submit} className={btnPrimary}>
+        {pending ? "Menyimpan…" : "Simpan stok opname"}
+      </button>
+    </div>
+  );
+}
