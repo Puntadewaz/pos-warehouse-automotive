@@ -5,6 +5,11 @@ import { receivableTotals } from "@/services/receivables";
 
 export type LowStockPart = { id: string; name: string; rack: string; stock: number; minStock: number };
 
+/** Saran jumlah pesan ulang: dua kali stok minimum dikurangi stok sekarang. */
+export function reorderQty(stock: number, minStock: number): number {
+  return minStock * 2 - stock;
+}
+
 /** Part yang stoknya di bawah atau sama dengan minimum, paling mendesak di urutan pertama. */
 export async function listLowStock(): Promise<LowStockPart[]> {
   const warehouseId = await getDefaultWarehouseId();

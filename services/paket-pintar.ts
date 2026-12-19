@@ -3,7 +3,7 @@ import { formatRupiah } from "@/lib/money";
 import { compareText } from "@/lib/text";
 import { formatDateIdShort, todayWibDate } from "@/lib/time";
 import { outstandingByInvoice } from "@/services/receivables";
-import { listLowStock } from "@/services/dashboard";
+import { listLowStock, reorderQty } from "@/services/dashboard";
 
 /**
  * Data contoh untuk tiga fitur Paket Pintar. Semua membaca data seed yang sudah ada.
@@ -166,6 +166,6 @@ export async function reorderSuggestions(limit: number = MAX_SUGGESTIONS): Promi
     rack: part.rack,
     stock: part.stock,
     minStock: part.minStock,
-    suggestQty: part.minStock * 2 - part.stock,
+    suggestQty: reorderQty(part.stock, part.minStock),
   }));
 }

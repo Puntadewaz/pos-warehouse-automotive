@@ -1,7 +1,7 @@
 import { PartSearchTable } from "@/components/part-search-table";
-import { AiSearch } from "@/components/ai-search";
+import { AiSearchDisclosure } from "@/components/ai-search";
 import { listVehicleModels, searchParts } from "@/services/catalog";
-import { CATEGORY_LABEL, Card, PageHeader, inputCls, labelCls } from "@/components/ui";
+import { CATEGORY_LABEL, PageHeader, inputCls, labelCls } from "@/components/ui";
 import { partsQuerySchema } from "@/lib/schemas";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -27,12 +27,7 @@ export default async function PartsPage({ searchParams }: { searchParams: Search
     <>
       <PageHeader title="Cari Part" description="Cari lewat nama, nomor part (asli atau aftermarket), atau mobilnya." />
 
-      <Card className="mb-6">
-        <h2 className="mb-3 text-sm font-semibold">Cari dengan bahasa biasa</h2>
-        <AiSearch />
-      </Card>
-
-      <form method="get" className="mb-4 grid gap-3 md:grid-cols-[2fr_1fr_1fr_120px_1fr_auto] md:items-end" role="search">
+      <form method="get" className="mb-3 grid gap-3 md:grid-cols-[2fr_1fr_1fr_120px_1fr_auto] md:items-end" role="search">
         <div>
           <label htmlFor="q" className={labelCls}>Nama atau nomor part</label>
           <input id="q" name="q" defaultValue={query.q ?? ""} className={inputCls} />
@@ -61,6 +56,10 @@ export default async function PartsPage({ searchParams }: { searchParams: Search
         </div>
         <button type="submit" className="min-h-11 rounded-lg border border-line px-4 text-sm font-medium hover:border-muted">Cari</button>
       </form>
+
+      <div className="mb-6">
+        <AiSearchDisclosure />
+      </div>
 
       <p className="mb-3 text-xs text-muted">{result.total} part ditemukan{result.total > result.items.length ? `, menampilkan ${result.items.length}` : ""}</p>
       <PartSearchTable items={result.items} />

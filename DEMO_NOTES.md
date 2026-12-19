@@ -65,7 +65,7 @@ Keempat contoh ini sudah dicek memberi hasil teratas yang benar di data seed. To
 | Pencarian AI (bahasa biasa) | Demo (default): hasil contoh dari data seed. Live: **belum diuji live** | `/parts`, `POST /api/ai/search`. Lihat bagian "Mode AI" |
 | Draf pesan tagihan WA (AI) | Contoh dari data seed (tombol di panel) | `/receivables`, `GET /api/ai/demo/dunning-drafts`. Diberi label contoh |
 | Peringatan selisih stok (AI) | Contoh dari data seed (tombol di panel) | `/stock/opname`, `GET /api/ai/demo/stock-alerts`. Diberi label contoh |
-| Saran pesan ulang (AI) | Contoh dari data seed (tombol di panel) | `/` (dashboard), `GET /api/ai/demo/reorder`. Diberi label contoh |
+| Saran pesan ulang (AI) | Contoh dari data seed, tampil sebagai tooltip "Lihat saran" di section "Stok hampir habis" | `/` (dashboard). Data dari `getDashboard`; `GET /api/ai/demo/reorder` masih ada tapi tidak dipakai UI |
 
 ## Aturan data
 

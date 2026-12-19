@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { apiPost, formatIdr } from "@/lib/api-client";
 import { DEMO_EXAMPLE_QUERIES } from "@/lib/ai-mode";
-import { btnPrimary, DemoTag, inputCls, Notice, tableCls, tdCls, thCls } from "@/components/ui";
+import { btnPrimary, Card, DemoTag, inputCls, Notice, tableCls, tdCls, thCls } from "@/components/ui";
 
 type AiResult = {
   source: "ai" | "demo";
@@ -20,6 +20,37 @@ type AiResult = {
   }[];
   total: number;
 };
+
+/**
+ * Pintu masuk pencarian AI. Sekunder: hanya tombol kecil di bawah pencarian biasa,
+ * panel AI terbuka saat diklik dan tertutup secara default.
+ */
+export function AiSearchDisclosure() {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+
+  return (
+    <div className="space-y-4">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        onClick={() => setOpen((value) => !value)}
+        className="inline-flex min-h-11 items-center rounded-lg px-1 text-sm text-muted transition-colors hover:text-text"
+      >
+        {open ? "Tutup pencarian AI" : "Coba cari dengan AI"}
+      </button>
+      {open ? (
+        <Card>
+          <div id={panelId}>
+            <h2 className="mb-3 text-sm font-semibold">Cari dengan bahasa biasa</h2>
+            <AiSearch />
+          </div>
+        </Card>
+      ) : null}
+    </div>
+  );
+}
 
 /** Pencarian bahasa biasa. Dalam mode demo hasilnya contoh dari data seed, diberi label. */
 export function AiSearch() {

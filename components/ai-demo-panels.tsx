@@ -4,7 +4,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { apiGet } from "@/lib/api-client";
 import { formatRupiah } from "@/lib/money";
 import { btnGhost, btnPrimary, Card, DemoTag, Empty, Notice } from "@/components/ui";
-import type { DunningDraft, ReorderSuggestion, StockAlert } from "@/services/paket-pintar";
+import type { DunningDraft, StockAlert } from "@/services/paket-pintar";
 
 // Panel contoh fitur AI. Semua hasilnya dari data seed dan diberi label "contoh tampilan".
 
@@ -121,33 +121,6 @@ export function StockAlertPanel() {
               <p className="mt-1 text-xs text-muted">
                 Selisih {alert.diffQty > 0 ? "+" : ""}{alert.diffQty} pcs ({formatRupiah(alert.diffValue)}) dari {alert.adjustmentCount} penyesuaian
                 {alert.reasons.length > 0 ? `. Alasan: ${alert.reasons.join("; ")}` : ""}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
-    />
-  );
-}
-
-export function ReorderPanel() {
-  return (
-    <DemoPanel<{ suggestions: ReorderSuggestion[] }>
-      title="Saran pesan ulang (AI)"
-      description="Part di bawah stok minimum. Saran = 2 × minimum − stok sekarang."
-      url="/api/ai/demo/reorder"
-      actionLabel="Lihat saran"
-      emptyText="Semua stok di atas minimum."
-      isEmpty={(data) => data.suggestions.length === 0}
-      render={(data) => (
-        <ul className="divide-y divide-line">
-          {data.suggestions.map((s) => (
-            <li key={s.partId} className="py-3 text-sm">
-              <p>
-                {s.partName} <span className="font-mono text-xs text-muted">{s.rack}</span>
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                Stok {s.stock} (minimum {s.minStock}). Saran pesan <span className="font-medium text-text">{s.suggestQty} pcs</span>
               </p>
             </li>
           ))}

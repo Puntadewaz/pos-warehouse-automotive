@@ -5,6 +5,7 @@ import { formatDateIdShort } from "@/lib/time";
 import { formatRupiah } from "@/lib/money";
 import { parseDemoQuery, rankCandidates, scoreItem, demoSearch, type VehicleRef } from "@/services/ai-demo-search";
 import { buildDunningMessage, dunningDrafts, reorderSuggestions, stockAlerts, type DunningInvoice } from "@/services/paket-pintar";
+import { reorderQty } from "@/services/dashboard";
 import { describeInterpretation } from "@/services/ai-search";
 import { VEHICLES } from "../scripts/seed-data";
 
@@ -101,6 +102,11 @@ describe("peringkat hasil (tanpa database)", () => {
 });
 
 describe("penjelasan dan pesan (tanpa database)", () => {
+  test("reorder suggestion is two times the minimum minus the current stock", () => {
+    assert.equal(reorderQty(10, 30), 50);
+    assert.equal(reorderQty(0, 5), 10);
+  });
+
   test("interpretation lists category, position, vehicle and year", () => {
     const { parsed, position } = parseDemoQuery("kampas rem depan Avanza 2015", VEHICLE_REFS);
     assert.equal(

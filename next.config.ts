@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Badge dev tools ("N") menutupi tombol "Keluar" di pojok kiri bawah.
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {

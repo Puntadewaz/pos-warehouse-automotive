@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { formatRupiah } from "@/lib/money";
 import { getDashboard } from "@/services/dashboard";
-import { Card, Empty, PageHeader, Stat } from "@/components/ui";
-import { ReorderPanel } from "@/components/ai-demo-panels";
+import { Card, DemoTag, Empty, PageHeader, Stat } from "@/components/ui";
+import { ReorderTooltip } from "@/components/reorder-tooltip";
+import { reorderQty } from "@/services/dashboard";
 
 export default async function DashboardPage() {
   const data = await getDashboard();
@@ -16,10 +17,13 @@ export default async function DashboardPage() {
         <Stat label="Piutang lewat jatuh tempo" value={formatRupiah(data.receivables.totalOverdue)} tone={data.receivables.totalOverdue > 0 ? "danger" : undefined} />
       </div>
 
-      <div className="mt-6 grid items-start gap-4 lg:grid-cols-2">
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-semibold">Stok hampir habis</h2>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-semibold">Stok hampir habis</h2>
+              <DemoTag />
+            </div>
             <Link href="/stock/opname" className="text-xs text-accent underline">Opname</Link>
           </div>
           {data.lowStock.length === 0 ? (
@@ -29,13 +33,15 @@ export default async function DashboardPage() {
               {data.lowStock.map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                   <span>{p.name} <span className="font-mono text-xs text-muted">{p.rack}</span></span>
-                  <span className="tabular-nums text-warn">{p.stock} / min {p.minStock}</span>
+                  <span className="flex items-center gap-3">
+                    <span className="tabular-nums text-warn">{p.stock} / min {p.minStock}</span>
+                    <ReorderTooltip qty={reorderQty(p.stock, p.minStock)} />
+                  </span>
                 </li>
               ))}
             </ul>
           )}
         </Card>
-        <ReorderPanel />
         <Card>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold">Piutang bengkel &amp; grosir</h2>
