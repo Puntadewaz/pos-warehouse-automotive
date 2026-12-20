@@ -267,5 +267,11 @@ export async function recordPayment(input: PaymentInput) {
       },
     });
     return { id: payment.id, replayed: false, outstandingAfter: outstanding - input.amount };
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
+  }, {
+    isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
+    // Waktu tunggu FOR UPDATE pada nota ikut terhitung ke timeout. Default Prisma 5 detik terlalu
+    // sempit bila dua kasir membayar nota yang sama bersamaan, sehingga diberi batas eksplisit.
+    maxWait: 5_000,
+    timeout: 10_000,
+  });
 }
