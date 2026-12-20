@@ -1,7 +1,7 @@
 import { Prisma, type PaymentMethod } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/api";
-import { addDays, todayWibDate } from "@/lib/time";
+import { addDays, parseDateOnly, todayWibDate, wibDateOnly } from "@/lib/time";
 
 export type ReceivableRow = {
   customerId: string;
@@ -91,6 +91,8 @@ export type DueState = "LUNAS" | "OVERDUE" | "DUE_SOON" | "LATER" | "NO_DUE_DATE
 export type ReceivableInvoice = {
   id: string;
   number: string;
+  /** Tanggal nota (WIB) "YYYY-MM-DD". Batas bawah tanggal bayar. */
+  issuedOn: string;
   dueDate: string | null;
   outstanding: number;
   overdue: boolean;
@@ -159,6 +161,7 @@ export async function receivableAccounts(): Promise<ReceivableAccount[]> {
       openInvoices: open.map((i) => ({
         id: i.id,
         number: i.number,
+        issuedOn: wibDateOnly(i.createdAt),
         dueDate: i.dueDate ? i.dueDate.toISOString().slice(0, 10) : null,
         outstanding: i.outstanding,
         overdue: Boolean(i.dueDate && i.dueDate < today),
@@ -206,8 +209,30 @@ export type PaymentInput = {
   invoiceId: string;
   amount: number;
   method: PaymentMethod;
+  /** Tanggal bayar "YYYY-MM-DD" (WIB). Null berarti sekarang. */
+  paidOn?: string | null;
   note: string | null;
 };
+
+/**
+ * Tanggal bayar yang diisi kasir. Tidak boleh di masa depan dan tidak boleh
+ * sebelum tanggal nota. Mengembalikan null bila sama dengan hari ini (pakai waktu sekarang).
+ */
+function resolvePaidAt(paidOn: string | null | undefined, invoiceCreatedAt: Date): Date | null {
+  if (!paidOn) return null;
+  const parsed = parseDateOnly(paidOn);
+  if (!parsed) throw new AppError(400, "VALIDATION_FAILED", "Tanggal bayar tidak valid", { paidOn: ["Tanggal tidak valid"] });
+  const today = wibDateOnly();
+  if (paidOn > today) {
+    throw new AppError(400, "VALIDATION_FAILED", "Tanggal bayar tidak boleh di masa depan", { paidOn: ["Melewati hari ini"] });
+  }
+  if (paidOn < wibDateOnly(invoiceCreatedAt)) {
+    throw new AppError(400, "VALIDATION_FAILED", "Tanggal bayar tidak boleh sebelum tanggal nota", { paidOn: ["Sebelum tanggal nota"] });
+  }
+  if (paidOn === today) return null;
+  // 00:00 WIB pada tanggal tersebut.
+  return new Date(`${paidOn}T00:00:00+07:00`);
+}
 
 /**
  * Bayar sebagian atau lunas. Baris nota dikunci agar dua kasir tidak
@@ -230,8 +255,16 @@ export async function recordPayment(input: PaymentInput) {
     if (input.amount > outstanding) {
       throw new AppError(409, "OVERPAYMENT", "Jumlah bayar melebihi sisa tagihan", undefined, { outstanding });
     }
+    const paidAt = resolvePaidAt(input.paidOn, invoice.createdAt);
     const payment = await tx.payment.create({
-      data: { idempotencyKey: input.idempotencyKey, invoiceId: invoice.id, amount: input.amount, method: input.method, note: input.note },
+      data: {
+        idempotencyKey: input.idempotencyKey,
+        invoiceId: invoice.id,
+        amount: input.amount,
+        method: input.method,
+        note: input.note,
+        ...(paidAt ? { paidAt } : {}),
+      },
     });
     return { id: payment.id, replayed: false, outstandingAfter: outstanding - input.amount };
   }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });

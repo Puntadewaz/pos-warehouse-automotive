@@ -5,6 +5,12 @@ import { PaymentForm } from "@/components/payment-form";
 import { Card, PageHeader, TYPE_LABEL } from "@/components/ui";
 import { AppError } from "@/lib/api";
 
+const PAYMENT_METHOD_LABEL: Record<"CASH" | "TRANSFER" | "QRIS", string> = {
+  CASH: "tunai",
+  TRANSFER: "transfer",
+  QRIS: "QRIS",
+};
+
 export default async function CustomerReceivablePage({ params }: { params: Promise<{ customerId: string }> }) {
   const { customerId } = await params;
   let detail;
@@ -41,7 +47,7 @@ export default async function CustomerReceivablePage({ params }: { params: Promi
               {inv.payments.length > 0 ? (
                 <ul className="mt-3 space-y-1 text-xs text-muted">
                   {inv.payments.map((p) => (
-                    <li key={p.id}>Dibayar {formatRupiah(p.amount)} · {p.method === "CASH" ? "tunai" : "transfer"} · {new Date(p.paidAt).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })}</li>
+                    <li key={p.id}>Dibayar {formatRupiah(p.amount)} · {PAYMENT_METHOD_LABEL[p.method]} · {new Date(p.paidAt).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })}</li>
                   ))}
                 </ul>
               ) : null}

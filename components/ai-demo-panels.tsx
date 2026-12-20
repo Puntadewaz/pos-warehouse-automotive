@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { apiGet } from "@/lib/api-client";
 import { formatRupiah } from "@/lib/money";
 import { btnAi, btnGhost, btnSecondary, Card, DemoTag, Empty, Notice } from "@/components/ui";
@@ -77,29 +77,41 @@ function DemoPanel<T>({ title, description, url, actionLabel, isEmpty, emptyText
 }
 
 /**
- * Panel draf tagihan WA (mockup 05-piutang.png). Pemicu berupa teks amber tanpa kotak.
+ * Panel draf tagihan WA (mockup 05-piutang.png), kolom kanan halaman Piutang.
  * Hasil tampil satu draf per kali; "Draf berikutnya" berpindah antar bengkel. Tidak ada pengiriman.
  */
+type DraftsState = Exclude<LoadState<{ drafts: DunningDraft[] }>, { status: "idle" }>;
+
+async function fetchDunningDrafts(): Promise<DraftsState> {
+  const response = await apiGet<{ drafts: DunningDraft[] }>("/api/ai/demo/dunning-drafts");
+  return response.ok ? { status: "ready", data: response.data } : { status: "error", message: response.message };
+}
+
 export function DunningPanel() {
-  const [state, setState] = useState<LoadState<{ drafts: DunningDraft[] }>>({ status: "idle" });
+  const [state, setState] = useState<DraftsState>({ status: "loading" });
   const [index, setIndex] = useState(0);
   const [copied, setCopied] = useState(false);
+
+  // Draf langsung dimuat saat panel tampil, seperti mockup 05. Tidak menunggu klik.
+  useEffect(() => {
+    let active = true;
+    void fetchDunningDrafts().then((next) => {
+      if (!active) return;
+      setIndex(0);
+      setState(next);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const load = useCallback(async () => {
     setState({ status: "loading" });
     setCopied(false);
-    const response = await apiGet<{ drafts: DunningDraft[] }>("/api/ai/demo/dunning-drafts");
+    const next = await fetchDunningDrafts();
     setIndex(0);
-    setState(response.ok ? { status: "ready", data: response.data } : { status: "error", message: response.message });
+    setState(next);
   }, []);
-
-  if (state.status === "idle") {
-    return (
-      <button type="button" onClick={() => void load()} className={btnAi}>
-        Buat draf tagihan WA (AI)
-      </button>
-    );
-  }
 
   if (state.status === "loading") {
     return (
@@ -156,6 +168,15 @@ export function DunningPanel() {
         {copied ? <CheckIcon className="size-4" /> : <CopyIcon className="size-4" />}
         {copied ? "Tersalin" : "Salin draf"}
       </button>
+      {/* Demo: hanya membuka WhatsApp dengan teks draf. Tidak ada pengiriman dari sistem. */}
+      <a
+        href={`https://wa.me/?text=${encodeURIComponent(draft.message)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${btnGhost} mt-2 w-full`}
+      >
+        Buka di WhatsApp
+      </a>
       <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted">
         <span>Draf {(index % drafts.length) + 1} dari {drafts.length} · dibuat dari data contoh, periksa sebelum dikirim</span>
         {drafts.length > 1 ? (

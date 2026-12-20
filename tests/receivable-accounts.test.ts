@@ -2,7 +2,8 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
-import { addDays, todayWibDate } from "@/lib/time";
+import { AppError } from "@/lib/api";
+import { addDays, todayWibDate, wibDateOnly } from "@/lib/time";
 import { createSale } from "@/services/sales";
 import { receivableAccounts, recordPayment } from "@/services/receivables";
 import { recordStockIn } from "@/services/opname";
@@ -95,5 +96,53 @@ describe("receivableAccounts", () => {
     const iPaid = accounts.findIndex((a) => a.customerId === paid.id);
     assert.ok(iLater >= 0 && iPaid >= 0);
     assert.ok(iLater < iPaid, "nota yang jatuh tempo lebih dulu dan belum lunas harus di atas bengkel lunas");
+  });
+});
+
+describe("recordPayment: metode QRIS dan tanggal bayar", () => {
+  function expectValidation(promise: Promise<unknown>) {
+    return assert.rejects(promise, (err: unknown) => err instanceof AppError && err.code === "VALIDATION_FAILED");
+  }
+
+  test("QRIS tersimpan; tanggal bayar hari ini memakai waktu sekarang", async () => {
+    const part = await makePart();
+    const customer = await makeCustomer();
+    const invoice = await creditSale(customer.id, part.id, addDays(todayWibDate(), 30));
+    const res = await recordPayment({
+      idempotencyKey: randomUUID(),
+      invoiceId: invoice.id,
+      amount: 100,
+      method: "QRIS",
+      paidOn: wibDateOnly(),
+      note: null,
+    });
+    const payment = await db.payment.findUniqueOrThrow({ where: { id: res.id } });
+    assert.equal(payment.method, "QRIS");
+    assert.ok(Math.abs(payment.paidAt.getTime() - Date.now()) < 60_000, "tanggal hari ini harus memakai waktu sekarang");
+  });
+
+  test("tanggal bayar di masa depan ditolak", async () => {
+    const part = await makePart();
+    const customer = await makeCustomer();
+    const invoice = await creditSale(customer.id, part.id, addDays(todayWibDate(), 30));
+    await expectValidation(
+      recordPayment({ idempotencyKey: randomUUID(), invoiceId: invoice.id, amount: 100, method: "CASH", paidOn: wibDateOnly(new Date(Date.now() + 2 * 86_400_000)), note: null }),
+    );
+  });
+
+  test("tanggal bayar sebelum tanggal nota ditolak; tanggal valid disimpan sebagai 00:00 WIB", async () => {
+    const part = await makePart();
+    const customer = await makeCustomer();
+    const invoice = await creditSale(customer.id, part.id, addDays(todayWibDate(), 30));
+    await expectValidation(
+      recordPayment({ idempotencyKey: randomUUID(), invoiceId: invoice.id, amount: 100, method: "CASH", paidOn: wibDateOnly(new Date(Date.now() - 86_400_000)), note: null }),
+    );
+
+    // Setup test saja: nota dibuat 3 hari lalu agar tanggal bayar 2 hari lalu valid.
+    await db.invoice.update({ where: { id: invoice.id }, data: { createdAt: new Date(Date.now() - 3 * 86_400_000) } });
+    const paidOn = wibDateOnly(new Date(Date.now() - 2 * 86_400_000));
+    const res = await recordPayment({ idempotencyKey: randomUUID(), invoiceId: invoice.id, amount: 100, method: "TRANSFER", paidOn, note: null });
+    const payment = await db.payment.findUniqueOrThrow({ where: { id: res.id } });
+    assert.equal(payment.paidAt.toISOString(), new Date(`${paidOn}T00:00:00+07:00`).toISOString());
   });
 });

@@ -26,6 +26,12 @@ export function startOfTodayWib(now: Date = new Date()): Date {
   return new Date(Date.UTC(y, m, d) - WIB_OFFSET_MS);
 }
 
+/** Tanggal WIB sebagai "YYYY-MM-DD", format yang sama dengan input tanggal HTML. */
+export function wibDateOnly(now: Date = new Date()): string {
+  const { y, m, d } = wibParts(now);
+  return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
 /** Tanggal hari ini (WIB) sebagai UTC midnight, sesuai kolom @db.Date. */
 export function todayWibDate(now: Date = new Date()): Date {
   const { y, m, d } = wibParts(now);

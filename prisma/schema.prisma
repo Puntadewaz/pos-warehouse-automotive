@@ -30,6 +30,7 @@ enum PaymentTerm {
 enum PaymentMethod {
   CASH
   TRANSFER
+  QRIS
 }
 
 enum MovementType {

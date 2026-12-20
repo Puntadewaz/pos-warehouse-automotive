@@ -42,10 +42,13 @@ describe("stock actor and out-of-stock filter", () => {
   });
 
   test("outOfStock returns only parts whose stock is zero, with a correct total", async () => {
-    const empty = await makePart("Uji Habis");
-    const stocked = await makePart("Uji Ada Stok");
+    // Token unik per run: hanya part dari test ini yang cocok. Part "Uji…" dari file test lain
+    // (berjalan paralel di DB yang sama) tidak ikut, sehingga stoknya tidak berubah di tengah query.
+    const tag = randomUUID().slice(0, 8);
+    const empty = await makePart(`Uji Habis ${tag}`);
+    const stocked = await makePart(`Uji Ada Stok ${tag}`);
     await recordStockIn({ idempotencyKey: randomUUID(), partId: stocked.id, qty: 3, reason: "Uji" });
-    const result = await searchParts({ q: "Uji", outOfStock: true, limit: 50 });
+    const result = await searchParts({ q: tag, outOfStock: true, limit: 50 });
     const ids = result.items.map((i) => i.id);
     assert.ok(ids.includes(empty.id), "empty part must be listed");
     assert.ok(!ids.includes(stocked.id), "stocked part must not be listed");

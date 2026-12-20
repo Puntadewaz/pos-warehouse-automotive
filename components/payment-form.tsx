@@ -10,7 +10,7 @@ export function PaymentForm({ invoiceId, outstanding }: { invoiceId: string; out
   const router = useRouter();
   const [idempotencyKey, setIdempotencyKey] = useState(() => newIdempotencyKey());
   const [amount, setAmount] = useState(String(outstanding));
-  const [method, setMethod] = useState<"CASH" | "TRANSFER">("TRANSFER");
+  const [method, setMethod] = useState<"CASH" | "TRANSFER" | "QRIS">("TRANSFER");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
@@ -39,9 +39,10 @@ export function PaymentForm({ invoiceId, outstanding }: { invoiceId: string; out
       </div>
       <div>
         <label htmlFor={`m-${invoiceId}`} className={labelCls}>Cara bayar</label>
-        <select id={`m-${invoiceId}`} value={method} onChange={(e) => setMethod(e.target.value as "CASH" | "TRANSFER")} className={inputCls}>
+        <select id={`m-${invoiceId}`} value={method} onChange={(e) => setMethod(e.target.value as "CASH" | "TRANSFER" | "QRIS")} className={inputCls}>
           <option value="TRANSFER">Transfer</option>
           <option value="CASH">Tunai</option>
+          <option value="QRIS">QRIS</option>
         </select>
       </div>
       <button type="submit" disabled={pending || Number(amount) <= 0} className={btnPrimary}>

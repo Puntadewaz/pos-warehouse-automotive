@@ -42,7 +42,9 @@ export const paymentSchema = z.object({
   idempotencyKey,
   invoiceId: cuid,
   amount: money,
-  method: z.enum(["CASH", "TRANSFER"]),
+  method: z.enum(["CASH", "TRANSFER", "QRIS"]),
+  /** Tanggal bayar WIB. Kosong berarti sekarang. Aturan tanggal dicek di service. */
+  paidOn: dateOnly.nullable().optional(),
   note: z.string().max(200).nullable().optional(),
 });
 
